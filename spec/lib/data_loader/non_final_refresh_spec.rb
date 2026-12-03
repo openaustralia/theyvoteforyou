@@ -9,8 +9,8 @@ describe DataLoader::NonFinalRefresh do
   let(:url) { DataLoader::Debates.xml_url("representatives", date) }
   let(:output) { StringIO.new }
 
-  def refresh(**options)
-    described_class.new(pause: 0, out: output, **options).run
+  def refresh(**)
+    described_class.new(pause: 0, out: output, **).run
   end
 
   def serve(proof: nil, body: xml)
@@ -19,6 +19,9 @@ describe DataLoader::NonFinalRefresh do
   end
 
   before do
+    # Debates.load! fetches both houses, and only the House of Representatives has XML here.
+    stub_request(:get, DataLoader::Debates.xml_url("senate", date)).to_return(status: 404)
+
     # Every member the XML votes reference has to exist or the loader raises.
     xml.scan(%r{uk\.org\.publicwhip/member/(\d+)}).flatten.uniq.each do |id|
       Member.create!(gid: "uk.org.publicwhip/member/#{id}",

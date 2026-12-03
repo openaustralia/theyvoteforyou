@@ -149,13 +149,16 @@ namespace :application do
 
     desc "Refetch divisions held as proof or of unknown status. Reports only; APPLY=1 to reload. FROM=, TO=, HOUSE= narrow it"
     task non_final_divisions: %i[environment set_logger_to_stdout] do
-      abort "HOUSE must be one of #{House.australian.join(', ')}" if ENV["HOUSE"].present? && !House.valid?(ENV["HOUSE"])
+      house = ENV.fetch("HOUSE", nil).presence
+      from = ENV.fetch("FROM", nil).presence
+      to = ENV.fetch("TO", nil).presence
+      abort "HOUSE must be one of #{House.australian.join(', ')}" if house && !House.valid?(house)
 
       DataLoader::NonFinalRefresh.new(
         apply: ENV.true?("APPLY"),
-        from: ENV["FROM"].presence && Date.parse(ENV["FROM"]),
-        to: ENV["TO"].presence && Date.parse(ENV["TO"]),
-        house: ENV["HOUSE"].presence
+        from: from && Date.parse(from),
+        to: to && Date.parse(to),
+        house: house
       ).run
     end
 

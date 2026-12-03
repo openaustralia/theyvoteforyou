@@ -148,7 +148,7 @@ module DataLoader
         @out.puts "#{r.house} #{r.date}: #{describe(r)}"
       end
       @out.puts
-      @out.puts results.group_by(&:outcome).sort.map { |outcome, rs| "#{outcome}: #{rs.size}" }
+      @out.puts(results.group_by(&:outcome).sort.map { |outcome, rs| "#{outcome}: #{rs.size}" })
       @out.puts "Days where votes change: #{results.count { |r| r.changed.any? }}"
       return unless @apply
 
