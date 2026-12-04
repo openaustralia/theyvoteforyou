@@ -1,5 +1,26 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: email_suppressions
+#
+#  id             :bigint           not null, primary key
+#  active_address :string(255)
+#  address        :string(255)      not null
+#  lifted_at      :datetime
+#  postal_event   :string(255)
+#  reason         :string(255)      not null
+#  reply_excerpt  :string(255)
+#  suppressed_at  :datetime         not null
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#
+# Indexes
+#
+#  index_email_suppressions_on_active_address         (active_address) UNIQUE
+#  index_email_suppressions_on_address_and_lifted_at  (address,lifted_at)
+#
+
 # An email address that alert emails are no longer sent to, because of a hard bounce. Design and terms:
 # https://github.com/openaustralia/theyvoteforyou/issues/1795
 #

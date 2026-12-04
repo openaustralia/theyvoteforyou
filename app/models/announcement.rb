@@ -1,5 +1,18 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: announcements
+#
+#  id         :bigint           not null, primary key
+#  body       :text(65535)      not null
+#  ends_at    :datetime
+#  published  :boolean          default(FALSE), not null
+#  starts_at  :datetime
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+
 # A message staff publish to show as a bar across the top of the site. The body is HTML, which is sanitised when shown.
 class Announcement < ApplicationRecord
   validates :body, presence: true

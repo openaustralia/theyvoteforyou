@@ -1,5 +1,27 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: whips
+#
+#  id               :bigint           not null, primary key
+#  abstention_votes :integer          not null
+#  aye_tells        :integer          not null
+#  aye_votes        :integer          not null
+#  both_votes       :integer          not null
+#  no_tells         :integer          not null
+#  no_votes         :integer          not null
+#  party            :string(200)      not null
+#  possible_votes   :integer          not null
+#  whip_guess       :string(10)       not null
+#  created_at       :datetime
+#  updated_at       :datetime
+#  division_id      :integer          not null
+#
+# Indexes
+#
+#  division_id  (division_id,party) UNIQUE
+#
 class Whip < ApplicationRecord
   belongs_to :division
 
