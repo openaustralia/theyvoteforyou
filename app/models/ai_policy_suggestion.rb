@@ -1,5 +1,30 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: ai_policy_suggestions
+#
+#  id                          :bigint           not null, primary key
+#  direction                   :string(255)
+#  error                       :text(65535)
+#  match                       :string(255)
+#  model                       :string(255)      not null
+#  proposed_policy_description :text(65535)
+#  proposed_policy_name        :string(255)
+#  raw_response                :text(65535)
+#  reasoning                   :text(65535)
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#  division_id                 :integer          not null
+#  policy_id                   :integer
+#
+# Indexes
+#
+#  index_ai_policy_suggestions_on_division_id            (division_id)
+#  index_ai_policy_suggestions_on_division_id_and_model  (division_id,model) UNIQUE
+#  index_ai_policy_suggestions_on_policy_id              (policy_id)
+#
+
 # Records what one AI model picked for a Division when asked to classify it against our Policies -
 # either an existing Policy match or a proposed new one - along with its reasoning. A draft for a
 # human to review, not a real classification (see DivisionPolicyClassifier, PolicyDivision).

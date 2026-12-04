@@ -1,5 +1,23 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: policy_divisions
+#
+#  id          :bigint           not null, primary key
+#  vote        :string(10)       not null
+#  created_at  :datetime
+#  updated_at  :datetime
+#  division_id :integer
+#  policy_id   :integer          not null
+#
+# Indexes
+#
+#  dream_id                                             (policy_id)
+#  index_policy_divisions_on_division_id                (division_id)
+#  index_policy_divisions_on_division_id_and_policy_id  (division_id,policy_id) UNIQUE
+#
+
 # TODO: Should this be renamed to PolicyVote? Would that be clearer?
 class PolicyDivision < ApplicationRecord
   # Using proc form of meta so that associated IDs are set on create as well

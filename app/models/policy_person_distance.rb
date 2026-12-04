@@ -1,5 +1,29 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: policy_person_distances
+#
+#  id                 :bigint           not null, primary key
+#  distance_a         :float(24)
+#  distance_b         :float(24)
+#  nvotesabsent       :integer
+#  nvotesabsentstrong :integer
+#  nvotesdiffer       :integer
+#  nvotesdifferstrong :integer
+#  nvotessame         :integer
+#  nvotessamestrong   :integer
+#  created_at         :datetime
+#  updated_at         :datetime
+#  person_id          :integer          not null
+#  policy_id          :integer          not null
+#
+# Indexes
+#
+#  dream_id    (policy_id)
+#  dream_id_2  (policy_id,person_id) UNIQUE
+#  person      (person_id)
+#
 class PolicyPersonDistance < ApplicationRecord
   # TODO: Remove distance_b from database schema
   attr_defaults nvotessame: 0.0,
