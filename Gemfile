@@ -128,6 +128,9 @@ group :test do
 end
 
 group :development do
+  # Lists each table's columns and indexes in its model file, updated on db:migrate
+  gem "annotaterb"
+
   # Required for html2haml
   gem "ruby_parser"
 
