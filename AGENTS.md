@@ -58,7 +58,7 @@ sudo apt-get install default-libmysqlclient-dev tidy  # Debian/Ubuntu
 
 On a fresh machine, `bin/setup-host` (or `make host-setup`) installs these, Docker and mise, then runs `make setup`.
 
-Then, per the README:
+Then, per docs/development.md:
 
 ```
 make setup                  # Ruby, gems, config/database.yml, and the database with seed data
@@ -104,7 +104,7 @@ make clobber      # also remove the data, and prune unused Docker images and cac
 
 `make up` and `make services-up` return once every service passes its healthcheck. Run `make` for the full list.
 A start that takes longer than `START_LIMIT` (in `.devcontainer/compose.yaml`) counts as failed, and stops loudly on purpose;
-see "If the app won't start" in the README.
+see "If the app won't start" in docs/development.md.
 
 Running Rails on the host with `make services-up` is the usual choice, as specs, debuggers and IDE integrations work
 as normal. In the container, `bin/setup` installs gems and prepares the database before Rails starts.
@@ -228,8 +228,8 @@ Rake tasks live in `lib/tasks/application.rake`, grouped into `application:load:
 
 - Pundit policies (`app/policies/`) gate actions like editing divisions and policies; `ApplicationPolicy` is the base.
 - The `administrate` gem powers a separate admin panel (`app/dashboards/`, `Admin::` namespaced controllers) at
-  `/admin`, restricted to `User#admin?`. The first admin must be granted via `rails console` (see the README's
-  "Accessing the admin panel").
+  `/admin`, restricted to `User#admin?`. The first admin must be granted via `rails console` (see
+  "Accessing the admin panel" in docs/admin.md).
 - `flipper` feature flags gate in-progress features. Flag names created in the admin UI
   (`/admin/flipper/features`) must match the symbols used in code, and the description list in
   `config/initializers/flipper.rb` should be kept in step. Nothing checks this for you.
@@ -247,7 +247,7 @@ its `Division`. Reindex with `bundle exec rake searchkick:reindex:all` after bul
   Config in `Capfile` and `config/deploy/`.
 - Ukraine: Mina (`bundle exec mina ukraine_dev deploy` / `ukraine_production`), config in `Minafile`. Server
   provisioning lives in a separate repo (`OPORA/publicwhip_server`).
-- These, and any rake task run with `RAILS_ENV=production` (see the README's "Loading data" section), are reference
+- These, and any rake task run with `RAILS_ENV=production` (see docs/loading-data.md), are reference
   material, not routine commands. **Never run one without an explicit, specific go-ahead for that exact action, right
   now**, regardless of how confident the request sounds.
 

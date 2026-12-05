@@ -3,7 +3,7 @@
 # See "Development environment" in AGENTS.md.
 #
 # Ports are published on 127.0.0.1 only, so the dev passwords below aren't reachable from the local network.
-# mem_limit values are ceilings, not reservations, sized for a 16GB host; see "Memory requirements" in the README.
+# mem_limit values are ceilings, not reservations, sized for a 16GB host; see "Memory requirements" in docs/development.md.
 services:
   mysql:
     # Matches production, which is RDS MySQL 8.4.9 (see infrastructure repo's terraform/database.tf)
@@ -114,7 +114,7 @@ services:
       MALLOC_ARENA_MAX: "2"
       # Chrome's sandbox can't start in a container; used by card screenshots (app/lib/card_screenshotter/utils.rb)
       CHROME_NO_SANDBOX: "1"
-      START_LIMIT: &start_limit ${START_LIMIT:-5m} # how long startup may take before it counts as failed; see "If the app won't start" in the README
+      START_LIMIT: &start_limit ${START_LIMIT:-5m} # how long startup may take before it counts as failed; see "If the app won't start" in docs/development.md
       DB_HOST: mysql
       MYSQL_ROOT_PASSWORD: root
       ELASTICSEARCH_URL: "http://elasticsearch:9200"
