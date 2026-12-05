@@ -1,5 +1,36 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: members
+#
+#  id             :bigint           not null, primary key
+#  constituency   :string(100)      not null
+#  entered_house  :date             default(Mon, 01 Jan 1000), not null
+#  entered_reason :string(16)       default("unknown"), not null
+#  first_name     :string(100)      not null
+#  gid            :string(100)      not null
+#  house          :string(255)      not null
+#  last_name      :string(100)      not null
+#  left_house     :date             default(Fri, 31 Dec 9999), not null
+#  left_reason    :string(28)       default("unknown"), not null
+#  party          :string(100)      not null
+#  source_gid     :text(65535)      not null
+#  title          :string(50)       not null
+#  created_at     :datetime
+#  updated_at     :datetime
+#  person_id      :integer
+#
+# Indexes
+#
+#  entered_house  (entered_house)
+#  gid            (gid)
+#  house          (house)
+#  left_house     (left_house)
+#  party          (party)
+#  person         (person_id)
+#  title          (title,first_name,last_name,constituency,entered_house,left_house,house) UNIQUE
+#
 class Member < ApplicationRecord
   # TODO: Remove source_gid from schema as it's not being used (but still loaded by the loaders)
   searchkick index_name: "tvfy_members_#{Rails.env}", settings: SEARCHKICK_INDEX_SETTINGS

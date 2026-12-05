@@ -1,5 +1,20 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: daily_api_usages
+#
+#  id      :bigint           not null, primary key
+#  count   :integer          default(0), not null
+#  date    :date             not null
+#  user_id :integer          not null
+#
+# Indexes
+#
+#  index_daily_api_usages_on_date              (date)
+#  index_daily_api_usages_on_user_id_and_date  (user_id,date) UNIQUE
+#
+
 # How many API requests each key made on each day (UTC), for the admin API usage page.
 # api_statistics is too big to count on the fly, so this keeps a running total instead.
 # Mirrors Planning Alerts' DailyApiUsage, see https://github.com/openaustralia/theyvoteforyou/issues/1789

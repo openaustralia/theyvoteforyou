@@ -1,5 +1,31 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: divisions
+#
+#  id         :bigint           not null, primary key
+#  clock_time :string(255)
+#  date       :date             not null
+#  debate_gid :text(65535)      not null
+#  debate_url :text(65535)      not null
+#  house      :string(255)      not null
+#  motion     :text(65535)      not null
+#  name       :text(65535)      not null
+#  number     :integer          not null
+#  proof      :boolean
+#  source_url :text(65535)      not null
+#  created_at :datetime
+#  updated_at :datetime
+#
+# Indexes
+#
+#  division_date                                  (date)
+#  division_date_2                                (date,number,house) UNIQUE
+#  division_number                                (number)
+#  house                                          (house)
+#  index_divisions_on_id_and_date_and_clock_time  (id,date,clock_time)
+#
 class Division < ApplicationRecord
   # debate_gid is currently used to generate links to debates on openaustralia.org.au. It would be better
   # to use the debate_url field for that. Currently that's completely ignored as it's overridden
