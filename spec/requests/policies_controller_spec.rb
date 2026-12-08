@@ -49,5 +49,18 @@ describe PoliciesController, type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Unknown user")
     end
+
+    # The share card for one position, which application:cards:policies_category screenshots
+    context "with the share card for one position" do
+      it "asks who voted that way" do
+        get "/policies/1?card=true&category=for3"
+        expect(response.body).to include("See who voted consistently for")
+      end
+
+      it "names the policy when there aren't enough votes to say" do
+        get "/policies/1?card=true&category=not_enough"
+        expect(response.body).to include("anything concrete about how they voted on marriage equality")
+      end
+    end
   end
 end
