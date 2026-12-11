@@ -147,6 +147,21 @@ namespace :application do
       end
     end
 
+    desc "Refetch divisions held as proof or of unknown status. Reports only; APPLY=1 to reload. FROM=, TO=, HOUSE= narrow it"
+    task non_final_divisions: %i[environment set_logger_to_stdout] do
+      house = ENV.fetch("HOUSE", nil).presence
+      from = ENV.fetch("FROM", nil).presence
+      to = ENV.fetch("TO", nil).presence
+      abort "HOUSE must be one of #{House.australian.join(', ')}" if house && !House.valid?(house)
+
+      DataLoader::NonFinalRefresh.new(
+        apply: ENV.true?("APPLY"),
+        from: from && Date.parse(from),
+        to: to && Date.parse(to),
+        house: house
+      ).run
+    end
+
     desc "Reload members, offices and electorates - load yesterday's divisions - update caches"
     task daily: :environment do
       # Get yesterday's system date to avoid Rails UTC timezone
