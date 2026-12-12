@@ -42,7 +42,7 @@ You can also [make a donation](https://www.oaf.org.au/donate/) to the OpenAustra
 
 Email the library at [<%= Rails.configuration.contact_email %>](mailto:<%= Rails.configuration.contact_email %>).
 
-You can also read the [OpenAustralia Foundation Blog](https://www.oaf.org.au/blog/), follow us on [Bluesky](https://bsky.app/profile/oaf.org.au) or [Mastodon](https://social.oaf.org.au/@oaf) and [contribute to our work on Github](https://github.com/openaustralia).
+You can also read the [OpenAustralia Foundation Blog](https://www.oaf.org.au/blog/), follow us on [Bluesky](https://bsky.app/profile/oaf.org.au), [Mastodon](https://social.oaf.org.au/@oaf) or [Instagram](https://www.instagram.com/theyvote4you/) and [contribute to our work on Github](https://github.com/openaustralia).
 
 <%# The blank line below is load-bearing: Redcarpet needs it to start a new
     paragraph. Without it the sentence joins the one above. %>
