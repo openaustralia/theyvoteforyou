@@ -1,6 +1,6 @@
 # Copy this to database.yml. The defaults match the MySQL container started by
 # `make services-up`, so no edits are needed for a normal setup. DB_PORT moves
-# it (see "Port clashes" in AGENTS.md).
+# it (see "Port clashes" in docs/development.md).
 
 default: &default
   adapter: mysql2

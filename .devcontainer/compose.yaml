@@ -8,7 +8,7 @@ services:
   mysql:
     # Matches production, which is RDS MySQL 8.4.9 (see infrastructure repo's terraform/database.tf)
     image: "mysql:8.4.9"
-    # Host ports are overridable to avoid clashes, see "Port clashes" in AGENTS.md.
+    # Host ports are overridable to avoid clashes, see "Port clashes" in docs/development.md.
     ports:
       - "127.0.0.1:${DB_PORT:-3306}:3306"
     restart: "always"
