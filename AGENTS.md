@@ -24,7 +24,7 @@ is for and how it should behave. Read them before changing anything user-facing.
 
 OAF keeps its shared process and agent rules in [`openaustralia/.github`](https://github.com/openaustralia/.github),
 and this repository has no `CONTRIBUTING.md`, issue templates or pull request template of its own. Read these before
-you start, and follow them over this file where the two differ (then fix this file):
+you start, and follow them over this file where the two differ. Flag the difference to the human before editing this file:
 
 - [`AGENTS.md`](https://github.com/openaustralia/.github/blob/main/AGENTS.md): how OAF writes (non-partisan, Australian
   English, no em dashes, fictional placeholders) and how agents operate in any OAF repository (staging commits, draft
@@ -52,8 +52,8 @@ bundle exec rails server    # http://localhost:3000
 
 Details agents trip over:
 
-- `make setup` runs `bin/setup --skip-server`, which is safe to rerun. The app container runs `bin/setup` too, so it
-  mustn't depend on mise or rbenv.
+- `make setup` runs `bin/setup --skip-server`, which is safe to rerun. Without `--skip-server`, `bin/setup` ends by
+  starting Rails. The app container runs `bin/setup` too, so it mustn't depend on mise or rbenv.
 - Running Rails on the host with `make services-up` is the usual choice, as specs, debuggers and IDE integrations work
   as normal.
 - Confirmation emails in development are caught by mailpit (<http://localhost:1088>), a Docker service, not a gem.
@@ -68,7 +68,7 @@ list it.
 
 One stack, defined in `.devcontainer/compose.yaml`, serves `make`, plain `docker compose` and the dev container.
 `make up` and `make services-up` return once every service passes its healthcheck, and a start slower than
-`START_LIMIT` fails loudly on purpose; see "If the app won't start" in docs/development.md.
+`START_LIMIT` fails loudly on purpose; see [If the app won't start](docs/development.md#if-the-app-wont-start).
 
 ## Tests and linting
 
@@ -204,7 +204,17 @@ its `Division`. Reindex with `bundle exec rake searchkick:reindex:all` after bul
 
 ## Working with AI tools
 
-Org-wide agent rules are in "Org-wide standards" above. Specific to this repository:
+Org-wide agent rules are in "Org-wide standards" above. Short versions of the ones this project leans on, for tools
+that can't fetch the org file:
+
+- Never imply that OAF endorses or criticises any party, candidate, vote or position, in copy, comments or admin text.
+  Report what the data says and let it speak.
+- Use Australian spelling in new code ([ADR 0001](docs/adr/0001-australian-spelling-in-new-code.md)), and no em dashes
+  anywhere.
+- Use fictional placeholders in specs, factories and test data. This database holds records about real people.
+- Don't fabricate citations, figures or URLs. Say when something is unverified.
+
+Specific to this repository:
 
 - Test reality, not mocks, for internal objects. VCR/WebMock cover external calls. (`RSpec/SubjectStub` is disabled in
   RuboCop because of existing debt, not because stubbing internals is the goal.)
