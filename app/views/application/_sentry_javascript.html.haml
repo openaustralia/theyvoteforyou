@@ -1,5 +1,5 @@
 -# The canonical OAF Sentry browser partial (see the infrastructure repo's
--# docs/monitoring.md; change it there first, then update every copy).
+-# wiki page operations/monitoring; change it there first, then update every copy).
 -# Renders only when the server SDK has a DSN - the same off switch as the
 -# backend - and never for crawlers, whose errors we can't act on.
 - if (dsn = Sentry.initialized? && Sentry.configuration&.dsn) && !crawler?(request.user_agent)
