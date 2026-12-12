@@ -33,8 +33,8 @@ you start, and follow them over this file where the two differ (then fix this fi
   naming, DCO sign-off and the `Assisted-by:` trailer.
 - The pull request and issue templates in the same repository.
 
-That guide marks itself as still evolving, so don't present unsettled points as decided. In particular, OAF removed its
-contributor licence agreement, and whether to reinstate one is open.
+OAF does not ask for a Contributor Licence Agreement. The guide records the questions it left open as settled on
+2026-09-30.
 
 `.github/CODEOWNERS` here is repo-local and overrides the org default.
 
