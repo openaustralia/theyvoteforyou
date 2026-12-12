@@ -1,6 +1,6 @@
 # Development
 
-[AGENTS.md](../AGENTS.md#development-environment) carries the working knowledge of the codebase for AI coding agents
+[AGENTS.md](../AGENTS.md) carries the working knowledge of the codebase for AI coding agents
 (and is a useful orientation for humans too). Cross-cutting engineering decisions are recorded as Architecture
 Decision Records in [docs/adr/](adr); add a new numbered file when you make one. [GLOSSARY.md](../GLOSSARY.md) holds
 the canonical vocabulary for concepts with more than one plausible name.
@@ -31,7 +31,7 @@ or Pop!_OS, with a warning. Native Windows, outside WSL2, isn't supported. The `
 from GitHub Actions, tests it on each Linux release above.
 
 If a port the containers need is already in use, or you run more than one worktree at once, see
-[Port clashes](../AGENTS.md#port-clashes) in AGENTS.md for the variables that move each one.
+[Port clashes](#port-clashes) for the variables that move each one.
 
 ## First-time setup
 
@@ -75,6 +75,25 @@ branches or changing dependencies. Other projects only have to download or rebui
 > [!CAUTION]
 > As a last resort, `docker system prune --all --volumes --force` also deletes unused volumes, which can include the
 > databases of every stopped Docker project on the machine, not just this one.
+
+## Port clashes
+
+| Variable             | Default | Publishes                                                   |
+|----------------------|---------|-------------------------------------------------------------|
+| `WEB_PORT`           | 3000    | the app                                                     |
+| `DB_PORT`            | 3306    | MySQL. Rails reads it too, via `config/database.yml`        |
+| `ELASTICSEARCH_PORT` | 9200    | Elasticsearch. Rails builds `ELASTICSEARCH_URL` from it     |
+| `DEJAVU_PORT`        | 1358    | dejavu Elasticsearch browser                                |
+| `MAILPIT_SMTP_PORT`  | 1025    | mailpit SMTP. Rails reads it too, in `development.rb`       |
+| `MAILPIT_WEB_PORT`   | 1088    | mailpit web UI                                              |
+
+Put overrides in `.env` at the repo root, which is gitignored, with different values in each worktree. Compose reads
+it however you start the stack. Containers and data are named `theyvoteforyou` (`name:` in `compose.yaml`), so a second
+checkout of this repo, such as a worktree, shares them unless its `.env` also sets its own `COMPOSE_PROJECT_NAME`.
+`make setup` loads `.env` for you. For other host-side commands to see the same values, put `dotenv` in a gitignored
+`.envrc` if you use direnv, or run `set -a; . ./.env; set +a`. Services you rarely need from the host get a random
+port, which `make status` shows. To see what holds a port, use `ss -ltnp | grep 3306` (Linux) or
+`lsof -iTCP:3306 -sTCP:LISTEN` (macOS); a database server installed on the host is the usual culprit.
 
 ## If the app won't start
 
