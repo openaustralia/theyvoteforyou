@@ -40,7 +40,7 @@ class ApplicationController < ActionController::Base
   # between requests. The id only, never email or name - look the id up in the
   # admin backend if you need to contact someone about an error (Australian
   # Privacy Principles, and the canonical configuration in the infrastructure
-  # repo's docs/monitoring.md).
+  # repo's wiki page operations/monitoring).
   def set_sentry_user
     Sentry.set_user(id: current_user.id) if user_signed_in?
   end
