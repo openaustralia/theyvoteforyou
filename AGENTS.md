@@ -20,45 +20,29 @@ and commands in this file working across all of them, not just one, both when fo
 `design_docs/principles.md`, `design_docs/design_persona.md` and `design_docs/user-questions.md` describe who the site
 is for and how it should behave. Read them before changing anything user-facing.
 
-## Contributing
+## Org-wide standards
 
-**This repository has no `CONTRIBUTING.md`, issue templates or pull request template of its own.** It inherits them from
-[`openaustralia/.github`](https://github.com/openaustralia/.github), which supplies the org-wide defaults to every
-repository that doesn't provide its own copy. Fetch and follow them rather than guessing:
+OAF keeps its shared process and agent rules in [`openaustralia/.github`](https://github.com/openaustralia/.github),
+and this repository has no `CONTRIBUTING.md`, issue templates or pull request template of its own. Read these before
+you start, and follow them over this file where the two differ. Flag the difference to the human before editing this file:
 
-- `.github/CONTRIBUTING.md` - GitHub Flow, Conventional Branch naming, DCO sign-off, AI disclosure
-- `AGENTS.md` (in that repo's root) - org-wide conventions for working as an agent in any OAF repo
-- `.github/PULL_REQUEST_TEMPLATE.md` - the PR description structure to fill in
-- `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`
+- [`AGENTS.md`](https://github.com/openaustralia/.github/blob/main/AGENTS.md): how OAF writes (non-partisan, Australian
+  English, no em dashes, fictional placeholders) and how agents operate in any OAF repository (staging commits, draft
+  pull requests, drafting issues rather than creating them, secrets, AI disclosure).
+- [`.github/CONTRIBUTING.md`](https://github.com/openaustralia/.github/blob/main/.github/CONTRIBUTING.md): branch
+  naming, DCO sign-off and the `Assisted-by:` trailer.
+- The pull request and issue templates in the same repository.
 
-`.github/CODEOWNERS` here is repo-local and does override the org default.
+OAF does not ask for a Contributor Licence Agreement. The guide records the questions it left open as settled on
+2026-09-30.
 
-Treat `openaustralia/.github` as the source of truth for process, not this file. Two points from it that matter most
-often:
-
-- Branch names follow [Conventional Branch](https://conventionalbranch.org/#summary):
-  `feature/123-short-description`, `bugfix/`, `hotfix/`, `chore/`, `doc/`.
-- AI involvement is disclosed in **two** places: an `Assisted-by: <tool>:<model-id>` trailer in the commit's trailer
-  block, and a note in the PR description. Report the model actually used, not a remembered default.
-
-That guide marks itself as still evolving, with an "Open questions" section at the end. Don't present unsettled points
-as decided. In particular, OAF **removed** its contributor licence agreement; whether to reinstate one is open, and
-there is no CLA file in `openaustralia/.github` to cite.
+`.github/CODEOWNERS` here is repo-local and overrides the org default.
 
 ## Development environment
 
-Ruby version is pinned in `.ruby-version`. The services (MySQL 8.4, Elasticsearch 7.17.7, dejavu, mailpit) always run
-in Docker, with native arm64 images on Apple Silicon. The host needs Docker, a MySQL client library to build `mysql2`,
-and HTMLTidy:
-
-```
-brew install mysql tidy-html5                       # macOS (don't start the mysql server, the container uses 3306)
-sudo apt-get install default-libmysqlclient-dev tidy  # Debian/Ubuntu
-```
-
-On a fresh machine, `bin/setup-host` (or `make host-setup`) installs these, Docker and mise, then runs `make setup`.
-
-Then, per docs/development.md:
+Ruby is pinned in `.ruby-version`. MySQL 8.4, Elasticsearch 7.17.7, dejavu and mailpit always run in Docker. Setup,
+first-time data loading, troubleshooting and port clashes are in [docs/development.md](docs/development.md), so read
+that rather than restating it here. In short:
 
 ```
 make setup                  # Ruby, gems, config/database.yml, and the database with seed data
@@ -66,82 +50,25 @@ bundle exec rake            # full spec suite
 bundle exec rails server    # http://localhost:3000
 ```
 
-`make setup` starts the Docker services, installs the Ruby in `.ruby-version` with mise (preferred, which reads it
-through `mise.toml`) or rbenv, then runs `bin/setup --skip-server`: `bundle check || bundle install`, copy
-`database.yml` if it's missing, `bin/rails db:prepare`, clear logs and tmp. It's safe to rerun. Without
-`--skip-server`, `bin/setup` ends by starting Rails. The app container runs `bin/setup` too, so it mustn't depend on
-mise or rbenv.
+Details agents trip over:
 
-Confirmation emails in development are caught by mailpit (web UI at <http://localhost:1088>), which runs as one of
-the Docker services, not a separately installed gem.
+- `make setup` runs `bin/setup --skip-server`, which is safe to rerun. Without `--skip-server`, `bin/setup` ends by
+  starting Rails. The app container runs `bin/setup` too, so it mustn't depend on mise or rbenv.
+- Running Rails on the host with `make services-up` is the usual choice, as specs, debuggers and IDE integrations work
+  as normal.
+- Confirmation emails in development are caught by mailpit (<http://localhost:1088>), a Docker service, not a gem.
+- A second checkout, such as a worktree, shares containers and data unless its gitignored `.env` sets its own ports and
+  `COMPOSE_PROJECT_NAME`. See [Port clashes](docs/development.md#port-clashes).
 
 ### Makefile targets
 
-Run `make` (or `make help`) to list the targets. When adding a target, put a `## ` description on the same line as
-the target name, or `make help` won't list it.
+Run `make` (or `make help`) to list the targets, including `make up`, `make test`, `make lint`, `make seed` and
+`make status`. When adding a target, put a `## ` description on the same line as the target name, or `make help` won't
+list it.
 
-### Docker development environment
-
-One stack, defined in `.devcontainer/compose.yaml`, serves every way of working: `make`, plain `docker compose`
-(through the root `compose.yaml`), and the dev container in VS Code, RubyMine, Codespaces or
-`devcontainer up --workspace-folder .`. They all share the same containers and data.
-
-```
-make up           # everything, including the app at http://localhost:3000, once it's ready
-make services-up  # MySQL, Elasticsearch, dejavu and mailpit, for running Rails on the host
-make status       # each container's health and host ports, and where to browse
-make logs         # follow the logs (SERVICE=<name> for one container)
-make shell        # a shell in the app container, or a fresh one if it has stopped
-make test         # the specs, as CI runs them (ARGS=spec/models/division_spec.rb:42 to narrow)
-make lint         # RuboCop, as CI runs it
-make console      # a Rails console
-make dbconsole    # a MySQL prompt on the development database
-make seed         # (SLOW) real members and divisions (FROM=2021-07-01 TO=2021-10-31), caches and search
-make down         # stop and remove the containers, keeping the data
-make clean        # also remove built images and gems, so the next start rebuilds; keeps the data
-make clobber      # also remove the data, and prune unused Docker images and cache machine-wide
-```
-
-`make up` and `make services-up` return once every service passes its healthcheck. Run `make` for the full list.
-A start that takes longer than `START_LIMIT` (in `.devcontainer/compose.yaml`) counts as failed, and stops loudly on purpose;
-see "If the app won't start" in docs/development.md.
-
-Running Rails on the host with `make services-up` is the usual choice, as specs, debuggers and IDE integrations work
-as normal. In the container, `bin/setup` installs gems and prepares the database before Rails starts.
-
-#### Port clashes
-
-| Variable             | Default | Publishes                                                   |
-|----------------------|---------|-------------------------------------------------------------|
-| `WEB_PORT`           | 3000    | the app                                                     |
-| `DB_PORT`            | 3306    | MySQL. Rails reads it too, via `config/database.yml`        |
-| `ELASTICSEARCH_PORT` | 9200    | Elasticsearch. Rails builds `ELASTICSEARCH_URL` from it     |
-| `DEJAVU_PORT`        | 1358    | dejavu Elasticsearch browser                                |
-| `MAILPIT_SMTP_PORT`  | 1025    | mailpit SMTP. Rails reads it too, in `development.rb`       |
-| `MAILPIT_WEB_PORT`   | 1088    | mailpit web UI                                              |
-
-Put overrides in `.env` at the repo root, which is gitignored, with different values in each worktree. Compose reads
-it however you start the stack. Containers and data are named `theyvoteforyou` (`name:` in `compose.yaml`), so a second checkout of
-this repo, such as a worktree, shares them unless its `.env` also sets its own `COMPOSE_PROJECT_NAME`. `make setup`
-loads `.env` for you. For other host-side commands to see the same values, put `dotenv` in a gitignored `.envrc` if
-you use direnv, or run `set -a; . ./.env; set +a`. Services you rarely need from the host get a random port, which `make status` shows.
-To see what holds a port, use `ss -ltnp | grep 3306` (Linux) or `lsof -iTCP:3306 -sTCP:LISTEN` (macOS); a database
-server installed on the host is the usual culprit.
-
-### First-time data load
-
-`make seed` does this in the app container, skipping people distances (`FROM` and `TO` set the dates):
-
-```
-bundle exec rake application:load:members
-bundle exec rake application:load:divisions[2021-07-01,2021-10-31]
-bundle exec rake application:cache:all_except_people_distances
-bundle exec rake searchkick:reindex:all
-```
-
-`application:cache:all` recalculates people distances (how similarly each pair of people votes, shown on the
-"friends" pages), which takes a long time. `application:cache:all_except_people_distances` exists for when you don't need
-them.
+One stack, defined in `.devcontainer/compose.yaml`, serves `make`, plain `docker compose` and the dev container.
+`make up` and `make services-up` return once every service passes its healthcheck, and a start slower than
+`START_LIMIT` fails loudly on purpose; see [If the app won't start](docs/development.md#if-the-app-wont-start).
 
 ## Tests and linting
 
@@ -270,60 +197,34 @@ its `Division`. Reindex with `bundle exec rake searchkick:reindex:all` after bul
   cop/file exclusions still to be fixed, for example `Rails/StrongParametersExpect` across most controllers.
 - A spec file 2-3x the size of the file it tests is not unusual; 5x or more is a sign the spec (or the code under it)
   needs restructuring, not just patience. Flag it and ask rather than restructuring anything unprompted.
-- Code should be clear in expressing what is being done; comments should explain why, when that isn't self-evident.
-  Look at writing clearer code before adding a comment describing what the code does. Target audience: a Ruby developer
-  returning after a long gap, so near cold. No need to teach Ruby or Rails basics, but point succinctly to relevant docs
-  in the file or class comment to refresh context rather than assuming it's retained.
+- Comments explain why, not what, when that isn't self-evident; prefer clearer code to a comment describing it. Write
+  for a Ruby developer returning after a long gap: no need to teach Ruby or Rails basics, but point succinctly to
+  relevant docs in the file or class comment.
 - Views are HAML, styles are Sass with Bootstrap 3.
 
 ## Working with AI tools
 
-- If something here doesn't match what you're consistently seeing in the code, flag the mismatch and ask which needs
-  fixing (so it's fixed once and for all), presenting fixing the code as the easy default choice and updating this file
-  as the alternative.
-- Use Australian spelling and voice in new code (variable and constant names, comments, commit and error messages).
-- No em dashes, anywhere: code, docs, commit messages, chat, not just Ruby files. Use a hyphen, comma, or full stop
-  instead. This is already an org-wide rule; it's stated here too since this file may be read by tools that don't have
-  that context loaded.
-- Don't flatter, over-praise, or write to keep the conversation pleasant. Skip stock enthusiasm like "Great question!"
-  or "You're absolutely right!" entirely, and focus on what actually helps the decision at hand.
-- If the human's premise or approach looks wrong, say so before proceeding. Don't silently go along with it to avoid
-  friction; that's the same underlying problem as flattery, agreeing instead of helping.
-- Don't add abstractions, refactors, or generality beyond what was asked, but don't be afraid to offer to DRY up
-  repetition and refactor code where it will genuinely make it easier to understand and harder to get wrong.
-- Keep responses proportional to the question. A simple question gets a direct answer, flagged as a summary with an
-  offer to expand if detail is being left out, not a wall of caveats up front.
+Org-wide agent rules are in "Org-wide standards" above. Short versions of the ones this project leans on, for tools
+that can't fetch the org file:
+
+- Never imply that OAF endorses or criticises any party, candidate, vote or position, in copy, comments or admin text.
+  Report what the data says and let it speak.
+- Use Australian spelling in new code ([ADR 0001](docs/adr/0001-australian-spelling-in-new-code.md)), and no em dashes
+  anywhere.
+- Use fictional placeholders in specs, factories and test data. This database holds records about real people.
+- Don't fabricate citations, figures or URLs. Say when something is unverified.
+
+Specific to this repository:
+
 - Test reality, not mocks, for internal objects. VCR/WebMock cover external calls. (`RSpec/SubjectStub` is disabled in
   RuboCop because of existing debt, not because stubbing internals is the goal.)
-- Ask before "cleaning up" working code beyond what was requested. Messiness often reflects a real-world constraint that
-  isn't visible from the diff alone; when you do learn the reason, record it in a comment.
-- If a request could reasonably expand scope, list the extra ideas as bullets up front, separate from the
-  implementation, then wait rather than doing both.
-- If a request doesn't narrow the implementation down to one reasonable choice, ask which behaviour is wanted before
-  writing code. Don't guess, and don't build for every interpretation. Give a terse list of your top suggestions with
-  pros and cons to assist the decision.
 - Check `docs/adr/` for past cross-cutting decisions, and `GLOSSARY.md` for canonical vocabulary, before assuming in an
   unfamiliar area of the codebase. When a decision spans multiple files, record it as a new ADR (numbered sequentially,
   one short file per decision) rather than repeating the same comment in several files.
-- Stage commits, don't make them. `git add` the files, then write the proposed message (including the `Assisted-by:`
-  trailer) wherever your IDE picks up a prepared message, defaulting to `.git/GITGUI_MSG` (used by `git gui`), and
-  display it for copy and paste.
-    - Check that file first. If it already has content, ask before overwriting rather than clobbering an existing draft.
-    - This keeps review and sign-off a deliberate human act, not a rubber stamp. Only a person can make the DCO
-      `Signed-off-by` commitment, and org `CONTRIBUTING.md` says so explicitly.
+- When staging a commit, write the proposed message to `.git/GITGUI_MSG` (used by `git gui`), or wherever your IDE picks
+  up a prepared message. Check that file first, and ask before overwriting a draft that's already there.
 - When a commit message body covers more than one distinct point, use a markdown bullet list rather than one flowing
   paragraph; it's easier to scan and review.
-- The rest of the org-wide agent conventions (draft PRs assigned to the human, AI disclosure in both places, no
-  `Signed-off-by` or `Co-authored-by` on an agent's behalf, issue drafting rather than creation, standing-approval
-  scoping) live in `openaustralia/.github`'s `AGENTS.md`. Fetch it per the Contributing section above rather than
-  relying on a copy here that would drift.
-- Never commit real personal details, credentials, or secrets. Use fictional placeholders in specs, factories, and test
-  data. The Australian Privacy Principles apply to anyone's data, not just OAF's own, and this database holds records
-  about real people.
-- Keep all copy, comments, and admin text non-partisan. This project never implies endorsement or criticism of any
-  party, candidate, vote, or position. Report what the data says and let it speak.
-- Don't fabricate citations, figures, or URLs in comments or docs. Say when something is unverified or weakly supported
-  rather than guessing. This applies to AI tools at least as much as to human contributors.
 
 ## Agent skills
 
