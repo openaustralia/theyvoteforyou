@@ -126,6 +126,14 @@ namespace :application do
     end
   end
 
+  namespace :users do
+    desc "Mark accounts at disposable email domains for review. Dry run unless DRYRUN=0; LIMIT=n caps the domains " \
+         "looked up. See docs/disposable-email-domains.md"
+    task tag_disposable_email: :environment do
+      DisposableAccounts.tag_accounts
+    end
+  end
+
   namespace :load do
     desc "Reloads members, offices and electorates from XML files and updates people images"
     task members: %i[environment set_logger_to_stdout] do
