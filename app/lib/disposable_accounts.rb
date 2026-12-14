@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-# Finds existing accounts whose email domain UserCheck reports as a disposable email domain, so staff can review them. It
-# only marks them: what happens to a marked account is a separate decision. See ADR 0009, and
+# Finds existing accounts whose email domain UserCheck reports as a disposable email domain, so staff can review them.
+# It only marks them: what happens to a marked account is a separate decision. See ADR 0009, and
 # docs/disposable-email-domains.md for how to run it.
 module DisposableAccounts
   # Dry unless DRYRUN=0, so a bare run never changes anything. Even a dry run looks each domain up, because that is the
   # only way to know what it would mark, so it spends lookup budget.
   #
-  # Prints one line per account as `id<TAB>created_at<TAB>domain`, deliberately without the email address or name, so the
-  # output is safe to paste into an issue. The domains printed are only ones UserCheck says are disposable.
+  # Prints one line per account as `id<TAB>created_at<TAB>domain`, deliberately without the email address or name, so
+  # the output is safe to paste into an issue. The domains printed are only ones UserCheck says are disposable.
   #
   # Works newest accounts first, since spam is recent, and keeps UserCheck::Budget::LIVE_TRAFFIC_RESERVE back for
   # sign-ups and email changes, stopping when the rest is spent. Verdicts from a run are remembered for 28 days, so
@@ -72,14 +72,16 @@ module DisposableAccounts
       out.puts "#{id}\t#{created_at.iso8601}\t#{domain}"
     end
     count = users.count
-    users.update_all(disposable_email_detected_at: Time.current) unless dryrun # rubocop:disable Rails/SkipsModelValidations
+    # rubocop:disable Rails/SkipsModelValidations
+    users.update_all(disposable_email_detected_at: Time.current) unless dryrun
+    # rubocop:enable Rails/SkipsModelValidations
     count
   end
   private_class_method :tag_domain
 
   # Domains are lowercased because the lookup is, and because grouping on the raw column would split one domain across
-  # its capitalisations. Newest accounts first, since spam is recent. Anything UserCheck.lookup would refuse as malformed
-  # is left out here, so it is not mistaken for a failed lookup.
+  # its capitalisations. Newest accounts first, since spam is recent. Anything UserCheck.lookup would refuse as
+  # malformed is left out here, so it is not mistaken for a failed lookup.
   def self.email_domains
     domain = Arel.sql("lower(substring_index(email, '@', -1))")
     User.where.not(email: [nil, ""])

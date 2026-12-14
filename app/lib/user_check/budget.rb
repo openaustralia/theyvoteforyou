@@ -12,7 +12,8 @@ module UserCheck
     WINDOW_DAYS = 31
     DEFAULT_LIMIT = 10_000
 
-    # The backfill (DisposableAccounts) may not use this much of the budget, which is kept for sign-ups and email changes.
+    # The backfill (DisposableAccounts) may not use this much of the budget, which is kept for sign-ups and email
+    # changes.
     LIVE_TRAFFIC_RESERVE = 300
 
     # One lookup a second across every web process. A lookup that loses the race has no verdict and is not remembered,
@@ -51,7 +52,8 @@ module UserCheck
       private
 
       def not_throttled?
-        Rails.cache.write("usercheck:throttle", true, unless_exist: true, expires_in: MIN_SECONDS_BETWEEN_LOOKUPS.seconds)
+        Rails.cache.write("usercheck:throttle", true, unless_exist: true,
+                                                      expires_in: MIN_SECONDS_BETWEEN_LOOKUPS.seconds)
       end
 
       def key_for(date)

@@ -149,9 +149,15 @@ class User < ApplicationRecord
   private
 
   # Only the domain is ever sent to UserCheck, never the address. See ADR 0009. A lookup that cannot be made gives no
-  # verdict, so it never rejects anyone.
+  # verdict, so it never rejects anyone. Text that Devise has already rejected as an address is not looked up, and
+  # without an "@" there is no domain, so what was typed must not be sent on as if it were one.
   def email_domain_is_not_disposable
-    return unless UserCheck.lookup(email.to_s.split("@").last)&.fetch(:disposable)
+    return if errors.include?(:email)
+
+    _local_part, at_sign, domain = email.rpartition("@")
+    return if at_sign.empty?
+
+    return unless UserCheck.lookup(domain)&.fetch(:disposable)
 
     errors.add(:email, :disposable, contact_email: Rails.configuration.contact_email)
   end
