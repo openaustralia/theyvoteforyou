@@ -189,6 +189,24 @@ describe UserCheck do
         end
       end
 
+      it "does not let its remembered clean verdict stand in for a live sign-up check, which asks again after 2 days" do
+        described_class.lookup("one.example", backfill: true)
+
+        Timecop.travel(3.days.from_now) { described_class.lookup("one.example") }
+
+        expect(a_request(:get, "https://api.usercheck.com/domain/one.example")).to have_been_made.twice
+      end
+
+      it "shares a flagged verdict with live sign-ups, which then do not ask" do
+        stub_request(:get, "https://api.usercheck.com/domain/bad.example")
+          .to_return(status: 200, body: { disposable: true }.to_json)
+        described_class.lookup("bad.example", backfill: true)
+
+        Timecop.travel(2.seconds.from_now) { expect(described_class.lookup("bad.example")).to eq(disposable: true) }
+
+        expect(a_request(:get, "https://api.usercheck.com/domain/bad.example")).to have_been_made.once
+      end
+
       it "remembers a clean verdict for 28 days, so a run that stops early resumes where it left off" do
         described_class.lookup("one.example", backfill: true)
 
@@ -219,7 +237,8 @@ describe UserCheck do
       end
     end
 
-    ["jane@mailinator.com", "mailinator.com/extra", "mailinator.com?x=1", "localhost", "", nil, "bücher.example"].each do |bad|
+    ["jane@mailinator.com", "mailinator.com/extra", "mailinator.com?x=1", "localhost", "", nil,
+     "bücher.example"].each do |bad|
       it "sends nothing for the malformed domain #{bad.inspect}, so a full address can never leave the server" do
         expect(described_class.lookup(bad)).to be_nil
         expect(a_request(:any, /usercheck/)).not_to have_been_made

@@ -22,6 +22,15 @@ describe User do
       expect(user.errors[:email].to_sentence).to include(Rails.configuration.contact_email)
     end
 
+    ["jane.citizen", "jane.citizen.mailinator.com", "jane@", "@mailinator.com"].each do |not_an_address|
+      it "sends nothing for #{not_an_address.inspect}, which is not an address, so typed text stays here" do
+        user = build(:user, email: not_an_address)
+
+        expect(user).not_to be_valid
+        expect(a_request(:any, /usercheck/)).not_to have_been_made
+      end
+    end
+
     it "lets a sign-up through when the lookup fails" do
       stub_request(:get, api_url).to_return(status: 500)
 
@@ -56,7 +65,10 @@ describe User do
     end
 
     context "with an existing account at a clean domain" do
-      before { stub_request(:get, "https://api.usercheck.com/domain/example.org").to_return(status: 200, body: { disposable: false }.to_json) }
+      before do
+        stub_request(:get, "https://api.usercheck.com/domain/example.org")
+          .to_return(status: 200, body: { disposable: false }.to_json)
+      end
 
       it "can change to another clean address" do
         user = create(:confirmed_user)

@@ -2,8 +2,11 @@
 
 We ask UserCheck whether the domain of an email address is a disposable email domain, so spam accounts made with
 temporary addresses are caught. Only the domain, such as `example.com`, ever leaves this server: never the part before
-the `@`, a name, an account id, or a hash of any of them, and no log line carries an address or domain. Results are
-cached per domain, so a domain we have already seen sends nothing more.
+the `@`, a name, an account id, or a hash of any of them, and no log line carries an address or domain. Text that is
+not an address is never sent. Results are cached per domain in `Rails.cache` (memcached in production), so the cache
+holds the domains we have looked up, and a domain we have already seen sends nothing more. A flagged verdict is kept for
+28 days, but a clean one for only 2, because disposable providers register fresh domains that look clean at first. That
+is shorter than the 28 days in the issue.
 
 The check runs as a `User` validation on sign-up and when someone changes their email, and rejects only when the domain
 is disposable. Relay and invalid-MX results are ignored, because relay addresses are a legitimate privacy tool for
