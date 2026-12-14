@@ -33,7 +33,8 @@ class UserDashboard < Administrate::BaseDashboard
     updated_at: Field::DateTime,
     api_key: Field::String,
     admin: Field::Boolean,
-    staff: Field::Boolean
+    staff: Field::Boolean,
+    disposable_email_detected_at: Field::DateTime
   }.freeze
 
   # COLLECTION_ATTRIBUTES
@@ -46,6 +47,7 @@ class UserDashboard < Administrate::BaseDashboard
     email
     staff
     admin
+    disposable_email_detected_at
     watches
   ].freeze
 
@@ -57,6 +59,7 @@ class UserDashboard < Administrate::BaseDashboard
     email
     staff
     admin
+    disposable_email_detected_at
     created_at
     updated_at
     watches
@@ -81,7 +84,11 @@ class UserDashboard < Administrate::BaseDashboard
   #   COLLECTION_FILTERS = {
   #     open: ->(resources) { resources.where(open: true) }
   #   }.freeze
-  COLLECTION_FILTERS = {}.freeze
+  # Type "disposable:" in the search field to list the accounts that DisposableAccounts found at a disposable email
+  # domain (see ADR 0009).
+  COLLECTION_FILTERS = {
+    disposable: ->(resources) { resources.where.not(disposable_email_detected_at: nil) }
+  }.freeze
 
   # Overwrite this method to customize how users are displayed
   # across all pages of the admin dashboard.

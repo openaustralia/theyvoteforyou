@@ -37,6 +37,18 @@ A person marking an alert email as spam. Postal reports none, so the only compla
 using one-click unsubscribe, which removes every alert subscription at that address.
 _Avoid_: Spam report
 
+### Email address checks
+
+**Disposable email domain**:
+A domain that a third-party service (UserCheck) reports as giving out short-lived addresses. The check is on the domain,
+never on the address.
+_Avoid_: Temporary domain, throwaway domain, spam domain, blocklisted domain
+
+**Disposable account**:
+An existing account whose email address is at a disposable email domain, marked so staff can review it. It is not
+blocked, and it is not a suppression, which concerns an address that bounced.
+_Avoid_: Spam account, flagged user, blocked account
+
 ### Server migration
 
 **Cutover**:
