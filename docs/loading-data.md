@@ -22,7 +22,7 @@ cron keeps it current.
 
 Daily updates are carried out by the `application:load:daily` Rake task,
 which is run daily at 09:15 by cron. It reloads members, then loads published Hansard
-days missing from the database, and stored days whose file is newer than the divisions.
+days missing from the database, and any day still marked proof or unknown. `DRY_RUN=1` only logs.
 Portraits and social media cards are refreshed by `application:cron:nightly`, run at 02:05.
 
 ## Popolo
