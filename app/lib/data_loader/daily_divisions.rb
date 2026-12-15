@@ -6,40 +6,46 @@ module DataLoader
   # Loads divisions from the Hansard files OpenAustralia publishes.
   #
   # The directory listing is one file per sitting day per house. A house-day in
-  # that list and not in the database is loaded. A day already stored is
-  # downloaded again only when the listing timestamp is later than the
-  # divisions' updated_at, and written only when the votes or proof changed and
-  # the divisions are still the same ones.
+  # that list and not in the database is loaded. A stored day is downloaded
+  # again when any of its divisions is proof or unknown, and otherwise only
+  # when the listing timestamp is later than the divisions' updated_at. It is
+  # written only when the votes or proof changed and the divisions are still
+  # the same ones.
   # See https://github.com/openaustralia/theyvoteforyou/issues/1820
   # and https://github.com/openaustralia/theyvoteforyou/issues/1793
   #
-  # A file with no divisions is remembered in Rails.cache under its listing
-  # timestamp. Production cache is memcached and can drop entries; a missing
-  # entry is fetched again. Reloading finds a division by date, house and
-  # number, so its id stays. A day whose numbers or imported names no longer
-  # line up is not written.
+  # A file with no divisions, and a day we refuse because it was renumbered or
+  # renamed, is remembered in Rails.cache under its listing timestamp.
+  # Production cache is memcached and can drop entries; a missing entry is
+  # fetched again. Reloading finds a division by date, house and number, so its
+  # id stays.
   class DailyDivisions
     FileEntry = Struct.new(:date, :stamp)
 
-    def self.load!(from: nil, to: nil)
+    def self.load!(from: nil, to: nil, dry_run: false)
       agent = Mechanize.new
       agent.max_history = 1
-      new(agent, from, to).load!
+      new(agent, from, to, dry_run).load!
     end
 
-    def initialize(agent, from, to)
+    def initialize(agent, from, to, dry_run)
       @agent = agent
       @from = from
       @to = to
+      @dry_run = dry_run
       @entities = HTMLEntities.new
       @fetched = 0
+      @counts = Hash.new(0)
     end
 
     def load!
       @updated_at = Division.group(:house, :date).maximum(:updated_at)
+      @open = Division.where(proof: [nil, true]).distinct.pluck(:house, :date).to_set
       House.australian.each do |house|
         published_files(house).each { |file| consider(house, file) }
       end
+      summary = "load: #{@counts[:load]}, unchanged: #{@counts[:unchanged]}, unsafe: #{@counts[:unsafe]}"
+      Rails.logger.info(@dry_run ? "dry run #{summary}" : summary)
       @fetched
     end
 
@@ -48,30 +54,46 @@ module DataLoader
     def consider(house, file)
       return if @from && file.date < @from
       return if @to && file.date > @to
-      return if fresh_copy?(house, file)
+      return note(house, file, :unchanged) if fresh_copy?(house, file)
 
       document = Debates.fetch_xml_document(house, file.date, agent: @agent)
       @fetched += 1
-      return unless document
+      return note(house, file, :unchanged) unless document
 
       debates = DebatesXml.new(document, house)
       if debates.divisions.empty?
-        Rails.cache.write(empty_key(house, file.date), file.stamp)
-        return
+        remember(house, file)
+        return note(house, file, :unchanged)
       end
 
       stored = Division.where(house: house, date: file.date).includes(votes: :member).to_a
-      Debates.load!(file.date, only_house: house, document: document) if decision(stored, debates) == :load
+      outcome = { load: :load, same: :unchanged, unsafe: :unsafe }.fetch(decision(stored, debates))
+      remember(house, file) if outcome == :unsafe
+      Debates.load!(file.date, only_house: house, document: document) if outcome == :load && !@dry_run
+      note(house, file, outcome)
     end
 
+    # Proof and unknown days are stale even when updated_at is newer than the
+    # file. A cached stamp means we already refused this version of the file.
     def fresh_copy?(house, file)
+      return true if Rails.cache.read(empty_key(house, file.date)) == file.stamp
+      return false if @open.include?([house, file.date])
+
       latest = @updated_at[[house, file.date]]
-      if latest
-        parsed = Time.zone.parse(file.stamp)
-        parsed.present? && parsed <= latest
-      else
-        Rails.cache.read(empty_key(house, file.date)) == file.stamp
-      end
+      return false unless latest
+
+      parsed = Time.zone.parse(file.stamp)
+      parsed.present? && parsed <= latest
+    end
+
+    def remember(house, file)
+      Rails.cache.write(empty_key(house, file.date), file.stamp) unless @dry_run
+    end
+
+    def note(house, file, outcome)
+      @counts[outcome] += 1
+      phrase = @dry_run ? { load: "would load", unchanged: "unchanged", unsafe: "refuse as unsafe" }.fetch(outcome) : outcome.to_s
+      Rails.logger.info "#{house} #{file.date}: #{phrase}"
     end
 
     def decision(stored, debates)

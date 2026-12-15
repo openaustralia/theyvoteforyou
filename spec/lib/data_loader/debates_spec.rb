@@ -145,6 +145,7 @@ describe DataLoader::Debates do
         ids = Division.order(:number).pluck(:id)
         vote_ids = Vote.order(:id).pluck(:id)
         expect(ids.size).to eq(2)
+        Division.where(date: date).find_each { |division| division.update!(proof: false) }
 
         load_published
         expect(Division.order(:number).pluck(:id)).to eq(ids)
@@ -161,6 +162,25 @@ describe DataLoader::Debates do
 
         load_published
         expect(Division.order(:number).pluck(:id, :number)).to eq(before)
+
+        load_published
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.twice
+      end
+
+      it "fetches a proof day again when its updated_at is already newer than the file" do
+        load_published
+        Division.where(date: date).find_each { |division| division.update!(proof: true) }
+
+        load_published
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.twice
+      end
+
+      it "logs a dry run and writes nothing" do
+        allow(Rails.logger).to receive(:info)
+        described_class.load!(from: date, to: empty_day, dry_run: true)
+        expect(Division.count).to eq(0)
+        expect(Rails.cache.read("hansard_empty/representatives/#{empty_day}")).to be_nil
+        expect(Rails.logger).to have_received(:info).with("representatives #{date}: would load")
       end
     end
   end
