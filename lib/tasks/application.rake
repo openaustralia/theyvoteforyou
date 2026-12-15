@@ -147,13 +147,12 @@ namespace :application do
       end
     end
 
-    desc "Reload members, offices and electorates - load yesterday's divisions - update caches"
+    desc "Reload members, offices and electorates, load published divisions, and update caches"
     task daily: :environment do
-      # Get yesterday's system date to avoid Rails UTC timezone
-      yesterday = Time.zone.now.yesterday.to_date.to_s
-
+      # Published Hansard days missing from the database, and stored days whose
+      # file is newer than the divisions. See #1820 and #1793.
       task("application:load:members").invoke
-      task("application:load:divisions").invoke(yesterday)
+      DataLoader::DailyDivisions.load!
       task("application:cache:all").invoke
     end
 
