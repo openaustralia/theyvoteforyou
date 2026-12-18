@@ -108,6 +108,81 @@ describe DataLoader::Debates do
       load_divisions
       expect(Mechanize).to have_received(:new).once
     end
+
+    describe DataLoader::DailyDivisions do
+      let(:empty_day) { date + 1 }
+      let(:reps_index) { "#{Rails.configuration.xml_data_base_url}scrapedxml/representatives_debates/" }
+      let(:published) { { stamp: "2009-11-26 09:05", xml: xml } }
+
+      def listing(stamp)
+        dates = [date, empty_day].map { |day| %(<a href="#{day}.xml">#{day}.xml</a>          #{stamp}  10K) }
+        "<html><body><pre>#{dates.join}</pre></body></html>"
+      end
+
+      around do |example|
+        original = Rails.cache
+        Rails.cache = ActiveSupport::Cache::MemoryStore.new
+        example.run
+      ensure
+        Rails.cache = original
+      end
+
+      before do
+        stub_request(:get, reps_index).to_return { { body: listing(published[:stamp]), headers: { "Content-Type" => "text/html" } } }
+        stub_request(:get, "#{Rails.configuration.xml_data_base_url}scrapedxml/senate_debates/")
+          .to_return(body: "<html><body><pre></pre></body></html>", headers: { "Content-Type" => "text/html" })
+        stub_request(:get, url_for("representatives")).to_return { { body: published[:xml], headers: { "Content-Type" => "text/xml" } } }
+        stub_request(:get, DataLoader::Debates.xml_url("representatives", empty_day))
+          .to_return(body: "<debates></debates>", headers: { "Content-Type" => "text/xml" })
+      end
+
+      def load_published
+        described_class.load!(from: date, to: empty_day)
+      end
+
+      it "loads a published day the database does not have, and does not fetch it or an empty day again" do
+        load_published
+        ids = Division.order(:number).pluck(:id)
+        vote_ids = Vote.order(:id).pluck(:id)
+        expect(ids.size).to eq(2)
+        Division.where(date: date).find_each { |division| division.update!(proof: false) }
+
+        load_published
+        expect(Division.order(:number).pluck(:id)).to eq(ids)
+        expect(Vote.order(:id).pluck(:id)).to eq(vote_ids)
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.once
+        expect(a_request(:get, DataLoader::Debates.xml_url("representatives", empty_day))).to have_been_made.once
+      end
+
+      it "does not give a division a new id when the published day is renumbered" do
+        load_published
+        before = Division.order(:number).pluck(:id, :number)
+        published[:stamp] = "2099-01-01 00:00"
+        published[:xml] = xml.sub('divnumber="1"', 'divnumber="9"')
+
+        load_published
+        expect(Division.order(:number).pluck(:id, :number)).to eq(before)
+
+        load_published
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.twice
+      end
+
+      it "fetches a proof day again when its updated_at is already newer than the file" do
+        load_published
+        Division.where(date: date).find_each { |division| division.update!(proof: true) }
+
+        load_published
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.twice
+      end
+
+      it "logs a dry run and writes nothing" do
+        allow(Rails.logger).to receive(:info)
+        described_class.load!(from: date, to: empty_day, dry_run: true)
+        expect(Division.count).to eq(0)
+        expect(Rails.cache.read("hansard_empty/representatives/#{empty_day}")).to be_nil
+        expect(Rails.logger).to have_received(:info).with("representatives #{date}: would load")
+      end
+    end
   end
 
   describe ".xml_url" do
