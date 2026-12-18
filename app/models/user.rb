@@ -4,27 +4,28 @@
 #
 # Table name: users
 #
-#  id                     :bigint           not null, primary key
-#  admin                  :boolean          default(FALSE), not null
-#  api_key                :string(255)
-#  confirmation_sent_at   :datetime
-#  confirmation_token     :string(255)
-#  confirmed_at           :datetime
-#  current_sign_in_at     :datetime
-#  current_sign_in_ip     :string(255)
-#  email                  :string(255)
-#  encrypted_password     :string(255)      default(""), not null
-#  last_sign_in_at        :datetime
-#  last_sign_in_ip        :string(255)
-#  name                   :string(255)      not null
-#  remember_created_at    :datetime
-#  reset_password_sent_at :datetime
-#  reset_password_token   :string(255)
-#  sign_in_count          :integer          default(0), not null
-#  staff                  :boolean          default(FALSE), not null
-#  unconfirmed_email      :string(255)
-#  created_at             :datetime
-#  updated_at             :datetime
+#  id                           :bigint           not null, primary key
+#  admin                        :boolean          default(FALSE), not null
+#  api_key                      :string(255)
+#  confirmation_sent_at         :datetime
+#  confirmation_token           :string(255)
+#  confirmed_at                 :datetime
+#  current_sign_in_at           :datetime
+#  current_sign_in_ip           :string(255)
+#  disposable_email_detected_at :datetime
+#  email                        :string(255)
+#  encrypted_password           :string(255)      default(""), not null
+#  last_sign_in_at              :datetime
+#  last_sign_in_ip              :string(255)
+#  name                         :string(255)      not null
+#  remember_created_at          :datetime
+#  reset_password_sent_at       :datetime
+#  reset_password_token         :string(255)
+#  sign_in_count                :integer          default(0), not null
+#  staff                        :boolean          default(FALSE), not null
+#  unconfirmed_email            :string(255)
+#  created_at                   :datetime
+#  updated_at                   :datetime
 #
 # Indexes
 #
@@ -50,6 +51,8 @@ class User < ApplicationRecord
   has_many :daily_api_usages, dependent: :delete_all
 
   validates :name, presence: true
+  # Only when the address is new or changing, so someone already at a disposable domain can still edit their account.
+  validate :email_domain_is_not_disposable, if: -> { will_save_change_to_email? && email.present? }
 
   def password_required?
     name != User.system_name && (!persisted? || !password.nil? || !password_confirmation.nil?)
@@ -141,5 +144,21 @@ class User < ApplicationRecord
   # See https://github.com/heartcombo/devise#activejob-integration
   def send_devise_notification(notification, *)
     devise_mailer.send(notification, self, *).deliver_later
+  end
+
+  private
+
+  # Only the domain is ever sent to UserCheck, never the address. See ADR 0009. A lookup that cannot be made gives no
+  # verdict, so it never rejects anyone. Text that Devise has already rejected as an address is not looked up, and
+  # without an "@" there is no domain, so what was typed must not be sent on as if it were one.
+  def email_domain_is_not_disposable
+    return if errors.include?(:email)
+
+    _local_part, at_sign, domain = email.rpartition("@")
+    return if at_sign.empty?
+
+    return unless UserCheck.lookup(domain)&.fetch(:disposable)
+
+    errors.add(:email, :disposable, contact_email: Rails.configuration.contact_email)
   end
 end
