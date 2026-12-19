@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "open3"
 # Compare results of rendering pages via rails and via the old php app
 
 describe HomeController, type: :request do
@@ -53,6 +54,27 @@ describe HomeController, type: :request do
 
   describe "#search" do
     it { compare_static("/search") }
+
+    it "loads the OpenAustralia API key from the environment when Rails starts" do
+      env = { "RAILS_ENV" => "development", "OPENAUSTRALIA_API_KEY" => "example-key" }
+      script = 'abort "API key was not loaded" unless Rails.configuration.x.openaustralia_api_key == "example-key"'
+      stdout, stderr, status = Open3.capture3(env, RbConfig.ruby, Rails.root.join("bin/rails").to_s, "runner", script)
+
+      expect(status.success?).to be(true), "#{stdout}\n#{stderr}"
+    end
+
+    [nil, "", "  "].each do |missing_key|
+      it "reports a missing OpenAustralia API key when it is #{missing_key.inspect}" do
+        original_key = Rails.configuration.x.openaustralia_api_key
+        Rails.configuration.x.openaustralia_api_key = missing_key
+
+        expect { get("/search?query=2088") }.to raise_error(
+          RuntimeError, /OpenAustralia API key is missing/
+        )
+      ensure
+        Rails.configuration.x.openaustralia_api_key = original_key
+      end
+    end
 
     # Goes direct to MP page (only one MP covered by this postcode)
     it do

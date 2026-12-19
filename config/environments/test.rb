@@ -65,4 +65,6 @@ Rails.application.configure do
 
   # CI has no Elasticsearch. Specs that check the logging turn it on and stub Elasticsearch.
   config.x.log_api_calls_to_elasticsearch = false
+  # VCR swaps this for the placeholder its cassettes keep instead of a real key.
+  config.x.openaustralia_api_key = "test-openaustralia-api-key"
 end

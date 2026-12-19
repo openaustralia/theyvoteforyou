@@ -1,5 +1,23 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: policies
+#
+#  id          :bigint           not null, primary key
+#  description :text(65535)      not null
+#  name        :string(100)      not null
+#  private     :integer          not null
+#  created_at  :datetime
+#  updated_at  :datetime
+#  user_id     :integer          not null
+#
+# Indexes
+#
+#  dream_id                (id,name,user_id) UNIQUE
+#  index_policies_on_name  (name) UNIQUE
+#  user_id                 (user_id)
+#
 class Policy < ApplicationRecord
   searchkick index_name: "tvfy_policies_#{Rails.env}", settings: SEARCHKICK_INDEX_SETTINGS
   # Using proc form of meta so that policy_id is set on create as well

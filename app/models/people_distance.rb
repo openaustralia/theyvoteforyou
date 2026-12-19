@@ -1,5 +1,24 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: people_distances
+#
+#  id           :bigint           not null, primary key
+#  distance_b   :float(24)        not null
+#  nvotesdiffer :integer          not null
+#  nvotessame   :integer          not null
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  person1_id   :integer          not null
+#  person2_id   :integer          not null
+#
+# Indexes
+#
+#  index_people_distances_on_person1_id                 (person1_id)
+#  index_people_distances_on_person1_id_and_person2_id  (person1_id,person2_id) UNIQUE
+#  index_people_distances_on_person2_id                 (person2_id)
+#
 class PeopleDistance < ApplicationRecord
   belongs_to :person1, class_name: "Person"
   belongs_to :person2, class_name: "Person"

@@ -37,6 +37,15 @@ en:
       ingest:
         one: "Ingest"
         other: "Uploaded ingests"
+    errors:
+      models:
+        user:
+          attributes:
+            email:
+              # Shown beside the email field on sign-up, so it reads as a sentence on its own.
+              disposable: >-
+                That looks like a temporary email address. Please use an address you check regularly, so we can send
+                your confirmation and alert emails. If you think this is a mistake, email %{contact_email}.
     attributes:
       ingest:
         # A count taken when the upload was processed, which stays the same after its drafts are deleted.
