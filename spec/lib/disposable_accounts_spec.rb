@@ -26,7 +26,7 @@ describe DisposableAccounts do
       expect(out.string).to include("DRY RUN: would tag 2 accounts")
       expect(out.string).to include("#{jane.id}\t#{jane.created_at.iso8601}\tmailinator.com")
       expect(out.string).to include("#{sam.id}\t#{sam.created_at.iso8601}\tmailinator.com")
-      expect(out.string).not_to include(clean.id.to_s)
+      expect(out.string).not_to match(/^#{clean.id}\t/)
       expect([jane, sam, clean].map { |user| user.reload.disposable_email_detected_at }).to all(be_nil)
     end
 
