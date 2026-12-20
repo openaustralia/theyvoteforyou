@@ -200,7 +200,7 @@ describe DivisionsController, type: :request do
 
       get "/divisions/representatives/2006-12-06/3"
 
-      expect(response.body).to include("<p class='text-danger'>Error: model response was missing match/direction</p>")
+      expect(response.body).to include(%(<p class="text-danger">Error: model response was missing match/direction</p>))
       expect(response.body).not_to include(%(href="#{policy_path(policy1)}"))
     end
 
