@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: get
-    uri: https://www.openaustralia.org.au/api/getDivisions?key=CcV3KBBX2Em7GQeV3RA8qzgS&output=js&postcode=0000
+    uri: https://www.openaustralia.org.au/api/getDivisions?key=<OPENAUSTRALIA_API_KEY>&output=js&postcode=0000
     body:
       encoding: US-ASCII
       string: ''
@@ -25,7 +25,7 @@ http_interactions:
       Content-Type:
       - text/javascript; charset=iso-8859-1
       X-Url:
-      - /api/getDivisions?output=js&key=CcV3KBBX2Em7GQeV3RA8qzgS&postcode=0000
+      - /api/getDivisions?output=js&key=<OPENAUSTRALIA_API_KEY>&postcode=0000
       Content-Length:
       - '30'
       Accept-Ranges:
@@ -47,7 +47,7 @@ http_interactions:
   recorded_at: Thu, 20 Nov 2014 06:13:27 GMT
 - request:
     method: get
-    uri: https://www.openaustralia.org.au/api/getDivisions?key=CcV3KBBX2Em7GQeV3RA8qzgS&output=js&postcode=2042
+    uri: https://www.openaustralia.org.au/api/getDivisions?key=<OPENAUSTRALIA_API_KEY>&output=js&postcode=2042
     body:
       encoding: US-ASCII
       string: ''
@@ -70,7 +70,7 @@ http_interactions:
       Content-Type:
       - text/javascript; charset=iso-8859-1
       X-Url:
-      - /api/getDivisions?output=js&key=CcV3KBBX2Em7GQeV3RA8qzgS&postcode=2042
+      - /api/getDivisions?output=js&key=<OPENAUSTRALIA_API_KEY>&postcode=2042
       Content-Length:
       - '40'
       Accept-Ranges:
@@ -92,7 +92,7 @@ http_interactions:
   recorded_at: Thu, 20 Nov 2014 06:17:12 GMT
 - request:
     method: get
-    uri: https://www.openaustralia.org.au/api/getDivisions?key=CcV3KBBX2Em7GQeV3RA8qzgS&output=js&postcode=2088
+    uri: https://www.openaustralia.org.au/api/getDivisions?key=<OPENAUSTRALIA_API_KEY>&output=js&postcode=2088
     body:
       encoding: US-ASCII
       string: ''
@@ -115,7 +115,7 @@ http_interactions:
       Content-Type:
       - text/javascript; charset=iso-8859-1
       X-Url:
-      - /api/getDivisions?output=js&key=CcV3KBBX2Em7GQeV3RA8qzgS&postcode=2088
+      - /api/getDivisions?output=js&key=<OPENAUSTRALIA_API_KEY>&postcode=2088
       Content-Length:
       - '22'
       Accept-Ranges:

@@ -1,5 +1,23 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: wiki_motions
+#
+#  id          :bigint           not null, primary key
+#  ai_assisted :boolean
+#  ai_model    :string(255)
+#  text_body   :text(65535)      not null
+#  created_at  :datetime
+#  updated_at  :datetime
+#  division_id :integer
+#  user_id     :integer          not null
+#
+# Indexes
+#
+#  index_wiki_motions_on_ai_model     (ai_model)
+#  index_wiki_motions_on_division_id  (division_id)
+#
 class WikiMotion < ApplicationRecord
   belongs_to :user
   belongs_to :division

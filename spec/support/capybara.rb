@@ -27,3 +27,41 @@ RSpec.configure do |config|
     Warden.test_reset!
   end
 end
+
+# Chrome 158 rejects `Storage.clearDataForOrigin` with origin "*", which Capybara 3.40.0 calls at the end of every
+# `reset!`, so each browser spec fails in teardown. Until a release includes the upstream fix, clear cookies and the
+# local storage of each origin this tab visited instead. Guarded to 3.40.0 so it drops away on upgrade: delete this
+# module when Capybara is upgraded. Tracked in https://github.com/openaustralia/theyvoteforyou/issues/1945
+# Upstream fix, unreleased as at December 2026: https://github.com/teamcapybara/capybara/pull/2867
+if Capybara::VERSION == "3.40.0"
+  module ChromeWildcardOriginClear
+    private
+
+    # `visited_origins` also calls `execute_cdp`, which the guard clause passes through to Capybara unchanged.
+    def execute_cdp(cmd, params = {})
+      return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+      super("Network.clearBrowserCookies")
+      # Capybara leaves local storage out of `storageTypes` when `clear_local_storage: false`
+      return unless params[:storageTypes].to_s.include?("local_storage")
+
+      visited_origins.each do |origin|
+        super("Storage.clearDataForOrigin", origin:, storageTypes: "local_storage")
+      end
+    end
+
+    def visited_origins
+      execute_cdp("Page.getNavigationHistory")["entries"].filter_map { |entry| origin_of(entry["url"]) }.uniq
+    end
+
+    # Only http(s) pages have local storage worth clearing, not about:blank or Chrome's error pages
+    def origin_of(url)
+      uri = URI.parse(url)
+      uri.origin if uri.is_a?(URI::HTTP)
+    rescue URI::InvalidURIError
+      nil
+    end
+  end
+
+  Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeWildcardOriginClear)
+end

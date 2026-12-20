@@ -11,7 +11,7 @@
 # trigger. It's slow, spins up nested Docker daemons, and mainly exists to
 # check the "best-effort" platforms (Debian and friends) we don't personally
 # run day to day. macOS and native Ubuntu are the platforms we actually test
-# and support - see the Host platforms section of the README.
+# and support - see "Requirements" in docs/development.md.
 
 name: "bin/setup-host - optional multi-distro test"
 

@@ -1,0 +1,15 @@
+# annotaterb settings. Only our deliberate choices are listed; everything else uses the gem's defaults.
+# See https://github.com/openaustralia/theyvoteforyou/issues/1939
+---
+# Models only: per-model factories in spec/factories would otherwise get the same block
+:exclude_tests: true
+:exclude_factories: true
+:exclude_fixtures: true
+:exclude_serializers: true
+# id first, then columns A-Z, then timestamps, then associations
+:classified_sort: true
+:show_indexes: true
+:show_foreign_keys: true
+:with_comment: true
+:position_in_class: before
+:skip_on_db_migrate: false

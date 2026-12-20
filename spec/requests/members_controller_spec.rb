@@ -59,6 +59,19 @@ describe MembersController, type: :request do
       it { compare_static("/people/representatives/warringah/tony_abbott/divisions") }
       it { compare_static("/people/representatives/warringah/tony_abbott/friends") }
       it { compare_static("/people/representatives/warringah/tony_abbott/policies/1") }
+
+      # The share card for one of his positions, which application:cards:person_policies_category screenshots
+      context "with the share card for one position" do
+        it "names him in the title" do
+          get "/people/representatives/warringah/tony_abbott?card=true&category=for3"
+          expect(response.body).to include("Tony Abbott voted consistently for")
+        end
+
+        it "names him in the title when there aren't enough votes to say" do
+          get "/people/representatives/warringah/tony_abbott?card=true&category=not_enough"
+          expect(response.body).to include("anything concrete about how Tony Abbott voted on")
+        end
+      end
     end
 
     describe "with kevin rudd" do

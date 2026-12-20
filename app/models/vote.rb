@@ -1,5 +1,25 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: votes
+#
+#  id          :bigint           not null, primary key
+#  teller      :boolean          default(FALSE), not null
+#  vote        :string(10)
+#  created_at  :datetime
+#  updated_at  :datetime
+#  division_id :integer          not null
+#  member_id   :integer          not null
+#
+# Indexes
+#
+#  division_id            (division_id)
+#  division_id_2          (division_id,member_id) UNIQUE
+#  index_votes_on_teller  (teller)
+#  index_votes_on_vote    (vote)
+#  mp_id                  (member_id)
+#
 class Vote < ApplicationRecord
   # TODO: I would expect vote should be null: false in the schema
   belongs_to :division

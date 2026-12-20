@@ -307,7 +307,7 @@ module PoliciesHelper
     rep
   end
 
-  def card_title_from_category(policy, category)
+  def policy_category_card_title(policy, category)
     case category.to_sym
     when :not_enough
       "We can't say anything concrete about how they voted on #{policy.name}"
@@ -319,7 +319,7 @@ module PoliciesHelper
   def policy_member_category(policy, category, max_person:)
     rep = people_under_policy_category(policy, category)
     chosen_rep = rep[0..(max_person - 1)]
-    card_title = card_title_from_category(policy, category)
+    card_title = policy_category_card_title(policy, category)
     [card_title, chosen_rep, rep.length - chosen_rep.length]
   end
 end

@@ -1,5 +1,23 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: member_infos
+#
+#  id             :bigint           not null, primary key
+#  aye_majority   :integer          not null
+#  rebellions     :integer          not null
+#  tells          :integer          not null
+#  votes_attended :integer          not null
+#  votes_possible :integer          not null
+#  created_at     :datetime
+#  updated_at     :datetime
+#  member_id      :integer          not null
+#
+# Indexes
+#
+#  mp_id  (member_id)
+#
 class MemberInfo < ApplicationRecord
   belongs_to :member, touch: true
 

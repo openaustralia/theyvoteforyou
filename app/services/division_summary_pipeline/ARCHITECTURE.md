@@ -606,8 +606,8 @@ it already exists in the codebase - it is collected here because it spans the #1
    URL; for offline work point `xml_data_base_url` at a local `file://` checkout of the parser's
    `pwdata` directory (see the comment next to the setting in `config/application.rb`).
 3. **A migrated database with divisions loaded.** `bin/rails db:migrate` for the two migrations
-   above, then `application:load:members` and `application:load:divisions` per the README's
-   first-time data load.
+   above, then `application:load:members` and `application:load:divisions` per "First-time setup" in
+   docs/development.md.
 4. **Somewhere to review drafts.** `AiDivisionSummary` rows are drafts; nothing publishes them and
    no admin surface exists yet (section 13's open item). Until one does, review in the console
    (`AiDivisionSummary.where(division: division)`) and move an approved summary onto the Division

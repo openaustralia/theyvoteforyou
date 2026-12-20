@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: api_statistics
+#
+#  id         :bigint           not null, primary key
+#  ip_address :string(255)
+#  query      :text(65535)
+#  user_agent :text(65535)
+#  created_at :datetime
+#  updated_at :datetime
+#  user_id    :integer
+#
+# Indexes
+#
+#  index_api_statistics_on_created_at  (created_at)
+#
 class ApiStatistic < ApplicationRecord
   belongs_to :user
 

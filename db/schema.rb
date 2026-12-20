@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_20_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
   create_table "ai_division_summaries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "division_id", null: false
     t.string "model", null: false
@@ -324,6 +324,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_100000) do
     t.string "api_key"
     t.boolean "admin", default: false, null: false
     t.boolean "staff", default: false, null: false
+    t.datetime "disposable_email_detected_at"
     t.index ["api_key"], name: "index_users_on_api_key", unique: true
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

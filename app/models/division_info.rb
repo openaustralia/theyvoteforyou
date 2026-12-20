@@ -1,5 +1,23 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: division_infos
+#
+#  id               :bigint           not null, primary key
+#  aye_majority     :integer          not null
+#  possible_turnout :integer          not null
+#  rebellions       :integer          not null
+#  tells            :integer          not null
+#  turnout          :integer          not null
+#  created_at       :datetime
+#  updated_at       :datetime
+#  division_id      :integer          not null
+#
+# Indexes
+#
+#  division_id  (division_id)
+#
 class DivisionInfo < ApplicationRecord
   belongs_to :division
 

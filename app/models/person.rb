@@ -1,5 +1,16 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: people
+#
+#  id                    :bigint           not null, primary key
+#  extra_large_image_url :text(65535)
+#  large_image_url       :text(65535)
+#  small_image_url       :text(65535)
+#  created_at            :datetime
+#  updated_at            :datetime
+#
 class Person < ApplicationRecord
   has_many :members, -> { order(entered_house: :desc) }, inverse_of: :person, dependent: :destroy
   has_many :policy_person_distances, dependent: :destroy

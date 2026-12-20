@@ -1,5 +1,27 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: ingests
+#
+#  id                :bigint           not null, primary key
+#  error             :text(65535)
+#  file_path         :string(255)
+#  kind              :string(255)      not null
+#  original_filename :string(255)
+#  processed_at      :datetime
+#  records_saved     :integer          default(0), not null
+#  status            :string(255)      default("queued"), not null
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  user_id           :integer
+#
+# Indexes
+#
+#  index_ingests_on_kind_and_status  (kind,status)
+#  index_ingests_on_user_id          (user_id)
+#
+
 # A file an admin has uploaded for us to process in the background, so a large file doesn't hold up
 # the request. The file waits on disk under Rails.configuration.x.ingest_root, one folder per
 # row, until ProcessIngestJob has read it and saved its drafts. Nothing is published: an ingest only

@@ -2,7 +2,7 @@
 
 # The canonical OAF Sentry configuration - the same settings are carried by
 # each collection's repo. The convention lives in the infrastructure repo's
-# docs/monitoring.md; change it there first, then update every copy.
+# wiki page operations/monitoring; change it there first, then update every copy.
 
 # Matches most email addresses. Used to scrub personal information from
 # breadcrumbs (e.g. log lines that mention a person's email address) in line
