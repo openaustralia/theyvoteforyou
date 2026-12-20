@@ -56,7 +56,8 @@ module Publicwhip
     # Run "rake -D time" for a list of tasks for finding time zone names. Default is UTC.
     config.time_zone = "Sydney"
 
-    config.middleware.use PlausibleProxy
+    # rack-proxy 1.0+ refuses to pick the backend from the Host header, so name it
+    config.middleware.use PlausibleProxy, backend: "https://plausible.io"
 
     # The default locale is :en and all translations from config/locales/*.rb,yml are auto loaded.
     # config.i18n.load_path += Dir[Rails.root.join('my', 'locales', '*.{rb,yml}').to_s]
