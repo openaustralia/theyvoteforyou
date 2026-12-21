@@ -40,12 +40,13 @@ describe UserCheck do
     expect(stub).to have_been_requested.once
   end
 
+  # A backfill skips the one-a-second limit, which would otherwise stop a second request even if `false` were lost.
   it "remembers a failed lookup, which is cached as false" do
     stub = stub_request(:get, "https://api.usercheck.com/domain/mailinator.com").to_return(status: 500)
 
-    described_class.lookup("mailinator.com")
+    described_class.lookup("mailinator.com", backfill: true)
 
-    expect(described_class.lookup("mailinator.com")).to be_nil
+    expect(described_class.lookup("mailinator.com", backfill: true)).to be_nil
     expect(stub).to have_been_requested.once
   end
 
@@ -55,7 +56,9 @@ describe UserCheck do
     expect { described_class.lookup("one.example") }.to change(UserCheck::Budget, :used).from(0).to(1)
   end
 
-  it "holds back a second new domain within the same second" do
+  it "holds back a second new domain while the first lookup's limit lasts" do
+    # memcached's clock ticks once a second, so a one-second key can expire before the second lookup.
+    stub_const("UserCheck::Budget::MIN_SECONDS_BETWEEN_LOOKUPS", 60)
     stub_verdict("one.example", disposable: false)
     stub_verdict("two.example", disposable: false)
 
