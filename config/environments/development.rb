@@ -25,8 +25,14 @@ Rails.application.configure do
     config.action_controller.perform_caching = false
   end
 
-  # Change to :null_store to avoid any caching.
-  config.cache_store = :memory_store
+  # memcached, as in production, so the server, rake tasks and the console share one cache that outlives restarts. It's
+  # the Docker stack's (see docs/development.md). DEV_CACHE_STORE=memory keeps the cache in each process instead.
+  memcached = ENV["MEMCACHE_SERVERS"].presence || "127.0.0.1:#{ENV.fetch('MEMCACHED_PORT', 11_211)}"
+  config.cache_store = if ENV["DEV_CACHE_STORE"] == "memory"
+                         :memory_store
+                       else
+                         [:mem_cache_store, memcached, { namespace: "publicwhip-development" }]
+                       end
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
