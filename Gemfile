@@ -104,13 +104,13 @@ gem "rack-proxy"
 
 # Apparently passenger does not support Rack 3.
 # See https://github.com/rails/rails/issues/49422#issuecomment-1744415544
-gem "rack", "~> 3"
+gem "rack", "~> 3.1", ">= 3.1.24" # Minimum has security fixes
 
 # For compressing javascript
 gem "terser"
 
-# Mamcache client
-gem "dalli", "~>3"
+# Memcache client
+gem "dalli", "~> 3.2", ">= 3.2.17" # Minimum has security fixes
 
 # For calling Bedrock models to classify Divisions against Policies (openaustralia/theyvoteforyou#1716)
 gem "aws-sdk-bedrockruntime"
