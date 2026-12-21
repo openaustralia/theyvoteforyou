@@ -125,6 +125,10 @@ Or `make test` to run them in Docker, as CI does (`ARGS=spec/models/division_spe
 
 The specs use the `tvfy-test` database in the same MySQL container, which `make setup` creates.
 
+The memcached specs are pending unless `MEMCACHE_SERVERS` points at a memcached server, which CI provides. To run them
+locally, start one with `docker run -d --rm -p 127.0.0.1:11211:11211 memcached:1.6` and set
+`MEMCACHE_SERVERS=127.0.0.1:11211`.
+
 ## How development differs from production
 
 - Production caches with memcached. Development uses an in-memory store.
