@@ -39,7 +39,7 @@ If a port the containers need is already in use, or you run more than one worktr
 make setup
 ```
 
-This starts MySQL, Elasticsearch, dejavu and mailpit in Docker, installs Ruby and the gems, copies
+This starts MySQL, Elasticsearch, dejavu, mailpit and memcached in Docker, installs Ruby and the gems, copies
 `config/database.yml` from its example (which works as it is), and creates the database with seed data. It's safe to
 rerun, for example after pulling changes.
 
@@ -86,6 +86,7 @@ branches or changing dependencies. Other projects only have to download or rebui
 | `DEJAVU_PORT`        | 1358    | dejavu Elasticsearch browser                                |
 | `MAILPIT_SMTP_PORT`  | 1025    | mailpit SMTP. Rails reads it too, in `development.rb`       |
 | `MAILPIT_WEB_PORT`   | 1088    | mailpit web UI                                              |
+| `MEMCACHED_PORT`     | 11211   | memcached. The memcached specs read it too                  |
 | `CHROMEDRIVER_PORT`  | 9515    | chromedriver for browser specs on the host, not Docker      |
 
 Selenium also locks the port just below `CHROMEDRIVER_PORT` while it starts chromedriver, so checkouts that run
@@ -125,13 +126,13 @@ Or `make test` to run them in Docker, as CI does (`ARGS=spec/models/division_spe
 
 The specs use the `tvfy-test` database in the same MySQL container, which `make setup` creates.
 
-The memcached specs are pending unless `MEMCACHE_SERVERS` points at a memcached server, which CI provides. To run them
-locally, start one with `docker run -d --rm -p 127.0.0.1:11211:11211 memcached:1.6` and set
-`MEMCACHE_SERVERS=127.0.0.1:11211`.
+The memcached specs use the memcached container, on `MEMCACHED_PORT`. If you started the stack before it had memcached,
+run `make services-up` again, or they fail with "memcached ... is not answering".
 
 ## How development differs from production
 
-- Production caches with memcached. Development uses an in-memory store.
+- Production caches with memcached. Development uses an in-memory store, and the memcached container is only for
+  specs.
 - Production serves the app with nginx and Passenger. Development uses the Rails server.
 - Production uses RDS MySQL 8.4 and Elasticsearch 7.17.7. Development runs the same versions in containers, with
   databases named `tvfy-development` and `tvfy-test` where production uses `tvfy-production` and `tvfy-staging`.
