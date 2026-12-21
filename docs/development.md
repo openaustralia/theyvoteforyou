@@ -86,6 +86,11 @@ branches or changing dependencies. Other projects only have to download or rebui
 | `DEJAVU_PORT`        | 1358    | dejavu Elasticsearch browser                                |
 | `MAILPIT_SMTP_PORT`  | 1025    | mailpit SMTP. Rails reads it too, in `development.rb`       |
 | `MAILPIT_WEB_PORT`   | 1088    | mailpit web UI                                              |
+| `CHROMEDRIVER_PORT`  | 9515    | chromedriver for browser specs on the host, not Docker      |
+
+Selenium also locks the port just below `CHROMEDRIVER_PORT` while it starts chromedriver, so checkouts that run
+browser specs at the same time need values at least 2 apart. Without that, a run can fail with "unable to bind to
+locking port".
 
 Put overrides in `.env` at the repo root, which is gitignored, with different values in each worktree. Compose reads
 it however you start the stack. Containers and data are named `theyvoteforyou` (`name:` in `compose.yaml`), so a second

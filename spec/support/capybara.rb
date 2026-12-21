@@ -2,13 +2,17 @@
 
 Capybara.javascript_driver = :selenium_chrome_headless
 
-# In a Docker container (`make test`), Chrome's sandbox lacks the kernel features it needs and /dev/shm is too small,
-# so Chrome exits on start. Elsewhere, including CI, the sandbox stays on.
-if File.exist?("/.dockerenv")
-  Capybara.register_driver :selenium_chrome_headless do |app|
-    options = Selenium::WebDriver::Chrome::Options.new(args: %w[--headless=new --no-sandbox --disable-dev-shm-usage])
-    Capybara::Selenium::Driver.new(app, browser: :chrome, options:)
-  end
+# Replaces Capybara's own registration (capybara/registrations/drivers.rb), keeping its arguments.
+Capybara.register_driver :selenium_chrome_headless do |app|
+  args = %w[--headless=new --disable-site-isolation-trials]
+  # In a Docker container (`make test`), Chrome's sandbox lacks the kernel features it needs and /dev/shm is too
+  # small, so Chrome exits on start. Elsewhere, including CI, the sandbox stays on.
+  args += %w[--no-sandbox --disable-dev-shm-usage] if File.exist?("/.dockerenv")
+  options = Selenium::WebDriver::Chrome::Options.new(args:)
+  # Selenium locks the port below this one while starting chromedriver, so checkouts running browser specs at the
+  # same time need ports at least 2 apart. See "Port clashes" in docs/development.md.
+  service = Selenium::WebDriver::Service.chrome(port: ENV.fetch("CHROMEDRIVER_PORT", 9515).to_i)
+  Capybara::Selenium::Driver.new(app, browser: :chrome, options:, service:)
 end
 Capybara.server = :webrick
 
