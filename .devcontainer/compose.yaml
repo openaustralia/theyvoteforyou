@@ -91,8 +91,8 @@ services:
       MP_DATABASE: /data/mailpit.db
       MP_MAX_MESSAGES: 5000
 
-  # Production caches with memcached 1.6 from Ubuntu's packages. Development keeps its in-memory store, so only the
-  # memcached specs use this; see "Running the specs" in docs/development.md.
+  # Production caches with memcached 1.6 from Ubuntu's packages. Development and the memcached specs use this; see
+  # "Caching" in docs/development.md.
   memcached:
     image: "memcached:1.6.47-alpine"
     ports:
@@ -133,6 +133,7 @@ services:
       ELASTICSEARCH_URL: "http://elasticsearch:9200"
       MAILPIT_HOST: mailpit
       MEMCACHE_SERVERS: "memcached:11211"
+      DEV_CACHE_STORE: ${DEV_CACHE_STORE:-} # "memory" for a cache in each process; see "Caching" in docs/development.md
       RAILS_ENV: development
       WEB_PORT: ${WEB_PORT:-3000} # for links in emails
     depends_on:

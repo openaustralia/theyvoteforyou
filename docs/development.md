@@ -86,7 +86,7 @@ branches or changing dependencies. Other projects only have to download or rebui
 | `DEJAVU_PORT`        | 1358    | dejavu Elasticsearch browser                                |
 | `MAILPIT_SMTP_PORT`  | 1025    | mailpit SMTP. Rails reads it too, in `development.rb`       |
 | `MAILPIT_WEB_PORT`   | 1088    | mailpit web UI                                              |
-| `MEMCACHED_PORT`     | 11211   | memcached. The memcached specs read it too                  |
+| `MEMCACHED_PORT`     | 11211   | memcached. Rails and the memcached specs read it too        |
 | `CHROMEDRIVER_PORT`  | 9515    | chromedriver for browser specs on the host, not Docker      |
 
 Selenium also locks the port just below `CHROMEDRIVER_PORT` while it starts chromedriver, so checkouts that run
@@ -129,10 +129,18 @@ The specs use the `tvfy-test` database in the same MySQL container, which `make 
 The memcached specs use the memcached container, on `MEMCACHED_PORT`. If you started the stack before it had memcached,
 run `make services-up` again, or they fail with "memcached ... is not answering".
 
+## Caching
+
+Development caches with memcached, as production does, so the Rails server, rake tasks and the console share one cache.
+That cache outlives restarts and branch switches, so a cached value from earlier work can explain odd behaviour, such
+as a remembered email domain verdict. To empty it, run `bin/rails runner 'Rails.cache.clear'`, or `make down` then
+`make services-up`. To keep the cache in each Rails process instead, set `DEV_CACHE_STORE=memory` in `.env`.
+
+If memcached isn't running, Rails logs the connection errors and carries on without caching. The specs use no
+cache, apart from the memcached specs.
+
 ## How development differs from production
 
-- Production caches with memcached. Development uses an in-memory store, and the memcached container is only for
-  specs.
 - Production serves the app with nginx and Passenger. Development uses the Rails server.
 - Production uses RDS MySQL 8.4 and Elasticsearch 7.17.7. Development runs the same versions in containers, with
   databases named `tvfy-development` and `tvfy-test` where production uses `tvfy-production` and `tvfy-staging`.
