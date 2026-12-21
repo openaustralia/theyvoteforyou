@@ -36,7 +36,8 @@ jobs:
           --health-retries 3
     env:
       RAILS_ENV: test
-      DATABASE_URL: "mysql2://rails:password@127.0.0.1:3306/rails_test"    steps:
+      DATABASE_URL: "mysql2://rails:password@127.0.0.1:3306/rails_test"
+    steps:
       - name: Install tidy
         run: sudo apt install -y tidy
       - name: Checkout code
@@ -84,7 +85,8 @@ jobs:
           --health-retries 3
     env:
       RAILS_ENV: test
-      DATABASE_URL: "mysql2://rails:password@127.0.0.1:3306/rails_test"    steps:
+      DATABASE_URL: "mysql2://rails:password@127.0.0.1:3306/rails_test"
+    steps:
       - name: Install tidy
         run: sudo apt install -y tidy
       - name: Checkout code
