@@ -40,9 +40,9 @@ OAF does not ask for a Contributor Licence Agreement. The guide records the ques
 
 ## Development environment
 
-Ruby is pinned in `.ruby-version`. MySQL 8.4, Elasticsearch 7.17.7, dejavu and mailpit always run in Docker. Setup,
-first-time data loading, troubleshooting and port clashes are in [docs/development.md](docs/development.md), so read
-that rather than restating it here. In short:
+Ruby is pinned in `.ruby-version`. MySQL 8.4, Elasticsearch 7.17.7, dejavu, mailpit and memcached always run in
+Docker. Setup, first-time data loading, troubleshooting and port clashes are in
+[docs/development.md](docs/development.md), so read that rather than restating it here. In short:
 
 ```
 make setup                  # Ruby, gems, config/database.yml, and the database with seed data

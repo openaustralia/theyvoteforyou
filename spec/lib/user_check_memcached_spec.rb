@@ -4,21 +4,21 @@ require "spec_helper"
 
 # UserCheck against a real memcached through dalli, the production cache store (config/environments/production.rb).
 # user_check_spec.rb uses an in-memory store, so it can't catch a dalli upgrade changing how verdicts, counters or
-# long keys built from a person's email domain are stored. Needs MEMCACHE_SERVERS, which CI sets.
+# long keys built from a person's email domain are stored. Uses the Docker stack's memcached (`make services-up`), or
+# MEMCACHE_SERVERS if set, as in the app container.
 #
 # memcached keeps its own clock, so expiry is left to user_check_spec.rb, where Timecop can move time.
 describe UserCheck do
+  let(:server) { ENV["MEMCACHE_SERVERS"].presence || "127.0.0.1:#{ENV.fetch('MEMCACHED_PORT', 11_211)}" }
+
   # A namespace per example rather than clearing the cache, which on memcached flushes every key on the server.
   let(:cache) do
-    ActiveSupport::Cache.lookup_store(:mem_cache_store, ENV.fetch("MEMCACHE_SERVERS"),
-                                      namespace: "tvfy-spec-#{SecureRandom.hex(4)}")
+    ActiveSupport::Cache.lookup_store(:mem_cache_store, server, namespace: "tvfy-spec-#{SecureRandom.hex(4)}")
   end
 
   before do
-    skip "set MEMCACHE_SERVERS to run against memcached" if ENV["MEMCACHE_SERVERS"].blank?
-
     # MemCacheStore turns connection errors into cache misses, so without this a missing server would look like a pass.
-    raise "memcached at #{ENV.fetch('MEMCACHE_SERVERS')} is not answering" unless cache.write("probe", true)
+    raise "memcached at #{server} is not answering; start it with `make services-up`" unless cache.write("probe", true)
 
     allow(Rails).to receive(:cache).and_return(cache)
     ENV["USERCHECK_API_KEY"] = "test-key"

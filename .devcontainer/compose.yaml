@@ -91,6 +91,19 @@ services:
       MP_DATABASE: /data/mailpit.db
       MP_MAX_MESSAGES: 5000
 
+  # Production caches with memcached 1.6 from Ubuntu's packages. Development keeps its in-memory store, so only the
+  # memcached specs use this; see "Running the specs" in docs/development.md.
+  memcached:
+    image: "memcached:1.6.47-alpine"
+    ports:
+      - "127.0.0.1:${MEMCACHED_PORT:-11211}:11211"
+    restart: "always"
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "echo version | nc -w 1 127.0.0.1 11211 | grep -q VERSION"]
+      interval: 2s
+      retries: 30
+
   # The app itself, and the dev container's workspace. Not used for production - see
   # docs/adr/0003-rbenv-replaces-rvm.md. bin/setup installs gems and prepares the database first.
   app:
@@ -119,6 +132,7 @@ services:
       MYSQL_ROOT_PASSWORD: root
       ELASTICSEARCH_URL: "http://elasticsearch:9200"
       MAILPIT_HOST: mailpit
+      MEMCACHE_SERVERS: "memcached:11211"
       RAILS_ENV: development
       WEB_PORT: ${WEB_PORT:-3000} # for links in emails
     depends_on:
@@ -127,6 +141,8 @@ services:
       elasticsearch:
         condition: service_healthy
       mailpit:
+        condition: service_healthy
+      memcached:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://localhost:3000/')).is_a?(Net::HTTPSuccess)"]
