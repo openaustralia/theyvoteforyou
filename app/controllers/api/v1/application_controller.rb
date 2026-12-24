@@ -10,7 +10,9 @@ module Api
 
       def require_key
         # A missing key, or one sent as key[]= or key[x]=, mustn't reach find_by as nil, an array or a hash
-        @api_user = User.find_by(api_key: params[:key]) if params[:key].is_a?(String)
+        # rstrip because the collation counts trailing spaces (ADR 0010)
+        key = params[:key]
+        @api_user = User.find_by(api_key: key.rstrip) if key.is_a?(String)
         return if @api_user
 
         error = "You need a valid api key. Sign up for an account on #{Rails.configuration.project_name} to get one."
