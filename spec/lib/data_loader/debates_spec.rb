@@ -71,6 +71,15 @@ describe DataLoader::Debates do
       expect { described_class.load!(date) }.not_to change(DivisionInfo, :count)
     end
 
+    it "saves none of the day when one of its divisions fails" do
+      second_division = xml.index('divnumber="2"')
+      broken = xml[0...second_division] + xml[second_division..].sub(%r{uk\.org\.publicwhip/member/\d+}, "uk.org.publicwhip/member/0")
+      stub_request(:get, url_for("representatives")).to_return(body: broken, headers: { "Content-Type" => "text/xml" })
+
+      expect { load_divisions }.to raise_error("Couldn't find member by gid uk.org.publicwhip/member/0")
+      expect(Division.count).to eq(0)
+    end
+
     context "when the XML marks the day as a proof" do
       let(:xml) { super().sub("<debates>", '<debates proof="1">') }
 
