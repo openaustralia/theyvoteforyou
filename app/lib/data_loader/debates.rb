@@ -6,12 +6,16 @@ module DataLoader
   class Debates
     # from_date - Date to parse from (just specify this date if you only want one )
     # to_date - A single date
-    def self.load!(from_date, to_date = nil)
+    # only_house - Load this house alone.
+    # document - XML already fetched for this one house and date. Skips a second download.
+    def self.load!(from_date, to_date = nil, only_house: nil, document: nil)
       agent = Mechanize.new
+      houses = only_house ? [only_house] : House.australian
 
       (from_date..(to_date || from_date)).each do |date|
-        House.australian.each do |house|
-          xml_document = fetch_xml_document(house, date, agent: agent)
+        houses.each do |house|
+          xml_document = document || fetch_xml_document(house, date, agent: agent)
+          document = nil
           next unless xml_document
 
           existing_divisions = Division.where(date: date, house: house)
@@ -24,11 +28,13 @@ module DataLoader
             Sentry::Metrics.count("data_load.divisions.mismatch", attributes: { house: house })
           end
 
-          debates.divisions.each do |d|
-            Rails.logger.info "Saving division: #{d.house} #{d.date} #{d.number}"
-            Sentry.with_child_span(op: "task", description: "Save division #{d.house} #{d.date} #{d.number}") do |span|
-              span&.set_data(:votes_count, d.votes.count)
-              ActiveRecord::Base.transaction do
+          # The whole house-day commits together, so an error or a killed process can't leave
+          # some of its divisions looking like a finished day.
+          ActiveRecord::Base.transaction do
+            debates.divisions.each do |d|
+              Rails.logger.info "Saving division: #{d.house} #{d.date} #{d.number}"
+              Sentry.with_child_span(op: "task", description: "Save division #{d.house} #{d.date} #{d.number}") do |span|
+                span&.set_data(:votes_count, d.votes.count)
                 bills = d.bills.map do |bill_hash|
                   bill = Bill.find_or_initialize_by(official_id: bill_hash[:id])
                   bill.update!(url: bill_hash[:url], title: bill_hash[:title])
@@ -60,8 +66,8 @@ module DataLoader
                 DivisionInfo.update_divisions!(division.id)
               end
             end
-            Sentry::Metrics.count("data_load.divisions.loaded", attributes: { house: house })
           end
+          Sentry::Metrics.count("data_load.divisions.loaded", value: debates.divisions.count, attributes: { house: house })
         end
       end
     end
