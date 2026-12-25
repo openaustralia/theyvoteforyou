@@ -9,13 +9,14 @@ module DataLoader
   # that list and not in the database is loaded. A stored day is downloaded
   # again when any of its divisions is proof or unknown, and otherwise only
   # when the listing timestamp is later than the divisions' updated_at. It is
-  # written only when the votes or proof changed and the divisions are still
-  # the same ones.
+  # written, all or nothing, only when the votes or proof changed and the
+  # divisions are still the same ones.
   # See https://github.com/openaustralia/theyvoteforyou/issues/1820
   # and https://github.com/openaustralia/theyvoteforyou/issues/1793
   #
-  # A file with no divisions, and a day we refuse because it was renumbered or
-  # renamed, is remembered in Rails.cache under its listing timestamp.
+  # A file with no divisions, a final file that changes nothing, and a day we
+  # refuse because it was renumbered or renamed, are remembered in Rails.cache
+  # under their listing timestamps.
   # Production cache is memcached and can drop entries; a missing entry is
   # fetched again. Reloading finds a division by date, house and number, so its
   # id stays.
@@ -68,15 +69,16 @@ module DataLoader
 
       stored = Division.where(house: house, date: file.date).includes(votes: :member).to_a
       outcome = { load: :load, same: :unchanged, unsafe: :unsafe }.fetch(decision(stored, debates))
-      remember(house, file) if outcome == :unsafe
+      remember(house, file) if outcome == :unsafe || (outcome == :unchanged && debates.proof == false)
       Debates.load!(file.date, only_house: house, document: document) if outcome == :load && !@dry_run
       note(house, file, outcome)
     end
 
     # Proof and unknown days are stale even when updated_at is newer than the
-    # file. A cached stamp means we already refused this version of the file.
+    # file. A cached stamp means we already checked this version of the file and
+    # have nothing to load from it.
     def fresh_copy?(house, file)
-      return true if Rails.cache.read(empty_key(house, file.date)) == file.stamp
+      return true if Rails.cache.read(checked_key(house, file.date)) == file.stamp
       return false if @open.include?([house, file.date])
 
       latest = @updated_at[[house, file.date]]
@@ -87,7 +89,7 @@ module DataLoader
     end
 
     def remember(house, file)
-      Rails.cache.write(empty_key(house, file.date), file.stamp) unless @dry_run
+      Rails.cache.write(checked_key(house, file.date), file.stamp) unless @dry_run
     end
 
     def note(house, file, outcome)
@@ -102,7 +104,7 @@ module DataLoader
 
       by_number = xml_divisions.index_by { |division| division.number.to_i }
       return :unsafe if by_number.size != xml_divisions.size
-      return :unsafe if stored.any? { |division| mismatched?(division, by_number[division.number]) }
+      return :unsafe if stored.any? { |division| mismatched?(division, by_number[division.number], xml_divisions) }
 
       changed = by_number.keys.sort != stored.map(&:number).sort ||
                 stored.any? { |division| changed?(division, by_number.fetch(division.number), debates.proof) }
@@ -110,11 +112,29 @@ module DataLoader
     end
 
     # division[:name] is the imported name. division.name is the wiki title when one exists.
-    def mismatched?(division, xml_division)
-      return false if xml_division && comparable(division[:name]) == comparable(xml_division.name)
+    def mismatched?(division, xml_division, xml_divisions)
+      problem = if xml_division.nil? || comparable(division[:name]) != comparable(xml_division.name)
+                  "missing or renamed"
+                elsif !identified?(division, xml_division, xml_divisions)
+                  "one of several with the same title, and can't be told apart from them"
+                end
+      return false unless problem
 
-      Rails.logger.warn "Not reloading #{division.house} #{division.date}: division #{division.number} is missing or renamed in the XML, so the day was left unchanged"
+      Rails.logger.warn "Not reloading #{division.house} #{division.date}: division #{division.number} is #{problem} in the XML, so the day was left unchanged"
       true
+    end
+
+    # Several divisions in a day can share a title, so the title and number alone
+    # don't show that two of them haven't swapped numbers. The time, motion or votes
+    # must also match, and match no other division with that title.
+    def identified?(division, xml_division, xml_divisions)
+      namesakes = xml_divisions.select { |other| comparable(other.name) == comparable(xml_division.name) }
+      return true if namesakes.one?
+
+      { clock_time: division.clock_time, motion: division[:motion], votes: votes_of(division) }.any? do |attribute, value|
+        value.present? && xml_division.public_send(attribute) == value &&
+          namesakes.one? { |other| other.public_send(attribute) == value }
+      end
     end
 
     def changed?(division, xml_division, proof)
@@ -129,8 +149,8 @@ module DataLoader
       @entities.decode(text.to_s).squish.downcase
     end
 
-    def empty_key(house, date)
-      "hansard_empty/#{house}/#{date.iso8601}"
+    def checked_key(house, date)
+      "hansard_checked/#{house}/#{date.iso8601}"
     end
 
     def published_files(house)

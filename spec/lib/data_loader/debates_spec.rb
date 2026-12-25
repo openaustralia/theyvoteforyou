@@ -176,6 +176,42 @@ describe DataLoader::Debates do
         expect(a_request(:get, url_for("representatives"))).to have_been_made.twice
       end
 
+      # The fixture's two divisions have the same title.
+      it "does not swap two divisions with the same title when their numbers are swapped" do
+        load_published
+        before = Division.order(:number).pluck(:id, :number, :clock_time)
+        published[:stamp] = "2099-01-01 00:00"
+        published[:xml] = xml.sub("<debates>", '<debates proof="0">').gsub(/divnumber="([12])"/) { %(divnumber="#{3 - Regexp.last_match(1).to_i}") }
+
+        load_published
+        expect(Division.order(:number).pluck(:id, :number, :clock_time)).to eq(before)
+      end
+
+      it "saves corrected votes and rebuilds the totals when a proof day goes final" do
+        published[:xml] = xml.sub("<debates>", '<debates proof="1">')
+        load_published
+        division = Division.find_by!(number: 1)
+        majority = division.division_info.aye_majority
+        voter = division.votes.find_by!(vote: "aye", teller: false).member
+        corrected = xml.sub("<debates>", '<debates proof="0">')
+        published[:xml] = corrected.sub(/id="#{voter.gid}"([^>]*) vote="aye"/, %(id="#{voter.gid}"\\1 vote="no"))
+        expect(published[:xml]).not_to eq(corrected)
+
+        load_published
+        expect(Division.order(:number).pluck(:id, :proof)).to eq([[division.id, false], [Division.find_by!(number: 2).id, false]])
+        expect(Vote.find_by!(division: division, member: voter).vote).to eq("no")
+        expect(DivisionInfo.find_by!(division: division).aye_majority).to eq(majority - 2)
+      end
+
+      it "does not download a newer final file again once it has changed nothing" do
+        published[:xml] = xml.sub("<debates>", '<debates proof="0">')
+        load_published
+        published[:stamp] = "2099-01-01 00:00"
+
+        2.times { load_published }
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.twice
+      end
+
       it "fetches a proof day again when its updated_at is already newer than the file" do
         load_published
         Division.where(date: date).find_each { |division| division.update!(proof: true) }
@@ -188,7 +224,7 @@ describe DataLoader::Debates do
         allow(Rails.logger).to receive(:info)
         described_class.load!(from: date, to: empty_day, dry_run: true)
         expect(Division.count).to eq(0)
-        expect(Rails.cache.read("hansard_empty/representatives/#{empty_day}")).to be_nil
+        expect(Rails.cache.read("hansard_checked/representatives/#{empty_day}")).to be_nil
         expect(Rails.logger).to have_received(:info).with("representatives #{date}: would load")
       end
     end
