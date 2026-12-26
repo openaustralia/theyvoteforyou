@@ -78,6 +78,8 @@ class PortraitMirror
       tmp.binmode
       tmp.write(body)
       tmp.flush
+      # Tempfile makes the file 0600 and rename keeps that, but nginx reads these as another user
+      File.chmod(0o644, tmp.path)
       File.rename(tmp.path, path)
     end
   end

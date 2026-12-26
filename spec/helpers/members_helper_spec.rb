@@ -75,19 +75,50 @@ describe MembersHelper, type: :helper do
     end
   end
 
-  describe "#card_member_image" do
-    it "shows the portrait when there is one" do
-      member = build_stubbed(:member, person: build_stubbed(:person, large_image_url: "https://example.com/l.jpg"))
-
-      expect(helper.card_member_image(member, :large)).to include("/system/portraits/large/#{member.person.id}.jpg")
+  describe "portraits" do
+    let(:with_portrait) do
+      build_stubbed(:member, person: build_stubbed(:person, large_image_url: "https://example.com/l.jpg"))
+    end
+    let(:without_portrait) do
+      build_stubbed(:member, person: build_stubbed(:person, large_image_url: nil, small_image_url: nil))
     end
 
-    it "falls back to a placeholder at the same size rather than leaving a hole" do
-      member = build_stubbed(:member, person: build_stubbed(:person, large_image_url: nil, small_image_url: nil))
+    describe "#member_image" do
+      it "shows the portrait when there is one" do
+        expect(helper.member_image(with_portrait, :large))
+          .to include("/system/portraits/large/#{with_portrait.person.id}.jpg")
+      end
 
-      html = helper.card_member_image(member, :large)
-      expect(html).to include("generic-person")
-      expect(html).to include('width="88" height="118"')
+      it "falls back to a placeholder at the same size rather than leaving a hole" do
+        html = helper.member_image(without_portrait, :large, alt: "Photo of Example Person", class: "photo")
+
+        expect(html).to include("generic-person", 'width="88" height="118"', 'class="photo"')
+        expect(html).not_to include("Photo of")
+      end
+    end
+
+    describe "#lazy_member_image" do
+      it "leaves the portrait to load when it scrolls into view, or straight away without JavaScript" do
+        html = Capybara.string(helper.lazy_member_image(with_portrait, :large, class: "member-photo", size: "85x114"))
+        source = "/system/portraits/large/#{with_portrait.person.id}.jpg"
+
+        expect(html).to have_css("img.member-photo.lazy[data-original='#{source}'][width='85']")
+        expect(html).to have_css("noscript img.member-photo[src='#{source}']", visible: :all)
+      end
+
+      it "falls back to a smaller portrait at the size asked for" do
+        person = build_stubbed(:person, large_image_url: nil, small_image_url: "https://example.com/s.jpg")
+        html = helper.lazy_member_image(build_stubbed(:member, person: person), :large, size: "85x114")
+
+        expect(html).to include("/system/portraits/small/#{person.id}.jpg", 'width="85" height="114"')
+      end
+
+      it "falls back to a placeholder at the size asked for" do
+        html = helper.lazy_member_image(without_portrait, :large, class: "member-photo", size: "85x114")
+
+        expect(html).to include("generic-person", 'width="85" height="114"')
+        expect(html).not_to include("lazy")
+      end
     end
   end
 end
