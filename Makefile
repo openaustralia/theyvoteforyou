@@ -42,8 +42,8 @@ in_app = if [ -n "$$(docker compose ps -q --status running app)" ]; then docker 
 
 up: ## Start everything, including the app at http://localhost:3000, once it's ready
 	$(COMPOSE) up --build --wait -d
-services-up: ## Start MySQL, Elasticsearch, dejavu and mailpit only, for running the app on the host
-	$(COMPOSE) up --build --wait -d mysql elasticsearch dejavu mailpit
+services-up: ## Start MySQL, Elasticsearch, dejavu, mailpit and memcached only, for running the app on the host
+	$(COMPOSE) up --build --wait -d mysql elasticsearch dejavu mailpit memcached
 down: ## Stop and remove the containers, keeping the databases
 	$(COMPOSE) down --remove-orphans
 # Everything this checkout built, so the next `make up` rebuilds from scratch. The databases are kept.
