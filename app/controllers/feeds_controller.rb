@@ -14,7 +14,7 @@ class FeedsController < ApplicationController
   end
 
   def mpdream_info
-    @policy = Policy.find(params[:id])
+    @policy = policy_scope(Policy).find(params[:id])
 
     # FIXME: Using SQL to match PHP, see #211 for detailed description
     sql = "select policy_person_distances.person_id, distance_a, members.id as member_id,

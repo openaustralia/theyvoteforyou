@@ -4,6 +4,8 @@ require "spec_helper"
 
 # The list pages render a summary line per policy, so the number of queries must not grow with the number of policies.
 describe "Policy list query count", type: :request do
+  include Devise::Test::IntegrationHelpers
+
   def count_queries(&)
     count = 0
     counter = lambda do |*, payload|
@@ -39,6 +41,7 @@ describe "Policy list query count", type: :request do
     "/policies/drafts" => :provisional_policy
   }.each do |path, factory|
     it "does not grow with the number of policies on #{path}" do
+      sign_in create(:confirmed_user, staff: true) # drafts are only for staff
       expect(queries_for(path, factory, 12)).to eq(queries_for(path, factory, 3))
     end
   end

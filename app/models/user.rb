@@ -121,8 +121,9 @@ class User < ApplicationRecord
     end
   end
 
-  def recent_changes(size)
-    changes = PaperTrail::Version.order(created_at: :desc).where(whodunnit: self).limit(size) +
+  # versions - The policy edits to include, for leaving out any the reader can't see
+  def recent_changes(size, versions: PaperTrail::Version.all)
+    changes = versions.order(created_at: :desc).where(whodunnit: self).limit(size) +
               WikiMotion.order(created_at: :desc).where(user: self).limit(size)
     changes.sort_by { |v| -v.created_at.to_i }.take(size)
   end

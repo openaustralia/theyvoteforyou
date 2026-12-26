@@ -65,7 +65,7 @@ class MembersController < ApplicationController
   end
 
   def policy
-    @policy = Policy.find(params[:id])
+    @policy = policy_scope(Policy).find(params[:id])
 
     # Pick the member where the votes took place
     @member = @member.person.member_for_policy(@policy)
