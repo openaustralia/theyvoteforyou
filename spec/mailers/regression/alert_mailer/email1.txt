@@ -1,15 +1,15 @@
 For red being a nice colour
-http://pw.org.au/policies/50
+http://pw.org.au/policies/50?utm_medium=email&utm_source=policy-alert
 
 Created policy “red being a nice colour” with description “there should be fabulous test policies”.
 
 By Wibble at 12:00AM - 01 Jan 2020
-http://pw.org.au/users/200
+http://pw.org.au/users/200?utm_medium=email&utm_source=policy-alert
 
 ------------------------------------------------------
 
 Visit the policy page to unsubscribe from this policy:
-http://pw.org.au/policies/50
+http://pw.org.au/policies/50?utm_medium=email&utm_source=policy-alert
 
 View all your subscriptions:
-http://pw.org.au/users/100/subscriptions
+http://pw.org.au/users/100/subscriptions?utm_medium=email&utm_source=policy-alert
