@@ -369,6 +369,33 @@ describe DivisionsController, type: :request do
         expect(division.policy_divisions.find_by(policy: policy1)&.vote).to eq "aye"
       end
 
+      it "explains that a policy is already connected, and keeps the existing connection" do
+        division = division_representatives_2006_12_06_3
+        create(:policy_division, division: division, policy: policy1, vote: "aye")
+
+        post "/divisions/representatives/2006-12-06/3/policies/create", params: { policy_division: { policy_id: policy1.id, vote: "no" } }
+
+        expect(response.body).to include("Policy is already connected to this division")
+        expect(division.policy_divisions.where(policy: policy1).pluck(:vote)).to eq ["aye"]
+      end
+
+      it "gives the same explanation when a double click gets past the validation" do
+        division = division_representatives_2006_12_06_3
+        policy1
+        # Connects the policy just after the validation has checked that it isn't connected, as the first click would
+        first_click = lambda do |event|
+          next unless event.payload[:name] == "PolicyDivision Exists?"
+
+          PolicyDivision.new(division: division, policy: policy1, vote: "aye").save!(validate: false)
+        end
+
+        ActiveSupport::Notifications.subscribed(first_click, "sql.active_record") do
+          post "/divisions/representatives/2006-12-06/3/policies/create", params: { policy_division: { policy_id: policy1.id, vote: "no" } }
+        end
+
+        expect(response.body).to include("Policy is already connected to this division")
+      end
+
       it "updates an existing connection without erroring" do
         division = division_representatives_2006_12_06_3
         policy1

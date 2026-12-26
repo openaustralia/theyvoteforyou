@@ -124,7 +124,7 @@ class DivisionsController < ApplicationController
     @policy_division = @division.policy_divisions.new(policy_division_params)
     authorize @policy_division, :create?
 
-    if @policy_division.save
+    if save_new_policy_division
       # TODO: Just point to the object when the path helper has been refactored
       redirect_to division_policies_path(house: @division.house, date: @division.date, number: @division.number)
     else
@@ -173,6 +173,14 @@ class DivisionsController < ApplicationController
     return {} unless ai_disclosure_enabled?
 
     { ai_assisted: ActiveModel::Type::Boolean.new.cast(params[:ai_assisted]), ai_model: params[:ai_model] }
+  end
+
+  def save_new_policy_division
+    @policy_division.save
+  rescue ActiveRecord::RecordNotUnique
+    # Two clicks close together can both pass the uniqueness validation, leaving the database to refuse the second
+    @policy_division.errors.add(:policy_id, :taken)
+    false
   end
 
   def policy_division_params

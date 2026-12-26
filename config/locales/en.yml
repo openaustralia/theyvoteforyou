@@ -39,6 +39,10 @@ en:
         other: "Uploaded ingests"
     errors:
       models:
+        policy_division:
+          attributes:
+            policy_id:
+              taken: "is already connected to this division"
         user:
           attributes:
             email:

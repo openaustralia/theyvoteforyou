@@ -26,6 +26,7 @@ class PolicyDivision < ApplicationRecord
   belongs_to :policy
   belongs_to :division
   validates :vote, inclusion: { in: %w[aye3 aye no no3] }
+  validates :policy_id, uniqueness: { scope: :division_id }
   after_destroy :alert_policy_watches
   after_save    :alert_policy_watches
 
