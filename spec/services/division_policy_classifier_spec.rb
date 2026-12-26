@@ -42,7 +42,6 @@ describe DivisionPolicyClassifier do
       expect(result.direction).to eq "for"
       expect(result.reasoning).to eq "because"
       expect(result.error).to be_nil
-      expect(result.summary).to eq "For policy #{policy.id}"
     end
 
     it "proposes a new policy when none fit" do
@@ -56,7 +55,6 @@ describe DivisionPolicyClassifier do
       expect(result.new_policy_name).to eq "banning things"
       expect(result.new_policy_description).to eq "the government should ban things"
       expect(result.direction).to eq "against"
-      expect(result.summary).to eq "Against new policy I propose"
     end
 
     it "extracts the JSON even when a model wraps it in a code fence" do
@@ -73,13 +71,13 @@ describe DivisionPolicyClassifier do
       expect(result.policy).to eq policy
     end
 
-    it "records an error, rather than a misleading summary, when the response is missing match/direction" do
+    it "leaves match and direction empty when the response is missing them" do
       stub_converse_text(%({"reasoning": "the model didn't return what we asked for"}))
 
       result = classifier.classify_with("test.model-v1:0")
 
       expect(result.error).to be_nil
-      expect(result.summary).to eq "Error: model response was missing match/direction"
+      expect(result).to have_attributes(match: nil, direction: nil)
     end
 
     it "records an error when the response isn't valid JSON" do
@@ -88,7 +86,6 @@ describe DivisionPolicyClassifier do
       result = classifier.classify_with("test.model-v1:0")
 
       expect(result.error).to include("Could not parse response")
-      expect(result.summary).to eq "Error: #{result.error}"
     end
 
     it "records an error when Bedrock itself fails, rather than raising" do

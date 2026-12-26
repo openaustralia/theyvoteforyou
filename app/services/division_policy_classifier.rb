@@ -34,15 +34,7 @@ class DivisionPolicyClassifier
   MAX_EXAMPLES = 40
 
   Result = Struct.new(:model, :match, :policy, :direction, :new_policy_name, :new_policy_description,
-                      :reasoning, :raw, :error, keyword_init: true) do
-    def summary
-      return "Error: #{error}" if error
-      return "Error: model response was missing match/direction" if match.nil? || direction.nil?
-
-      subject = match == "existing" ? "policy #{policy&.id}" : "new policy I propose"
-      "#{direction == 'for' ? 'For' : 'Against'} #{subject}"
-    end
-  end
+                      :reasoning, :raw, :error, keyword_init: true)
 
   # client: only for tests, to inject a stubbed Aws::BedrockRuntime::Client
   def initialize(division, models: MODELS, client: nil)
