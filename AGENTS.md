@@ -89,6 +89,10 @@ CI (`.github/workflows/rubyonrails.yml`) runs two jobs on every push and pull re
 `apt install tidy`, `bin/rails db:schema:load`, then `bin/rake`) and `lint` (`bin/rubocop --parallel`). Brakeman is
 commented out pending a Rails upgrade, so `bin/brakeman` exists but isn't a gate.
 
+Qlty (`.qlty/qlty.toml`) runs RuboCop plus checks for the other file types. `qlty check` covers the files your branch
+changes. RuboCop formats Ruby, and `.editorconfig` covers everything else. Qlty can't read `Gemfile.lock`, so when you
+update RuboCop or its plugins, change the versions in `.qlty/qlty.toml` to match. CI also uploads spec coverage to Qlty.
+
 Specs use RSpec with Capybara (features), FactoryBot, VCR/WebMock for external HTTP (cassettes in
 `spec/vcr_cassettes`), and SimpleCov with `app/controllers/admin/` and `app/dashboards/` filtered out of coverage.
 
