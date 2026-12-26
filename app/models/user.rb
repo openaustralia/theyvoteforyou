@@ -34,6 +34,8 @@
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #
 class User < ApplicationRecord
+  API_KEY_LENGTH = 20
+
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable and :omniauthable
   # TODO: Re-enable :async when upgraded Devise to 4.x and Rails to 5.x
@@ -137,7 +139,7 @@ class User < ApplicationRecord
   end
 
   def self.random_api_key
-    Digest::MD5.base64digest(rand.to_s + Time.zone.now.to_s)[0...20]
+    Digest::MD5.base64digest(rand.to_s + Time.zone.now.to_s)[0...API_KEY_LENGTH]
   end
 
   # Send all devise emails in the background
