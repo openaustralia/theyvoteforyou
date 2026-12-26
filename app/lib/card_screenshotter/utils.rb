@@ -31,12 +31,21 @@ module CardScreenshotter
         args: [
           "--headless=new",
           "--window-size=#{CARD_WIDTH},#{CARD_HEIGHT}",
+          *local_server_args,
           *("--no-sandbox" if ENV.true?("CHROME_NO_SANDBOX"))
         ]
       )
       options.binary = ENV["CHROME_BIN"] if ENV["CHROME_BIN"].present?
       @driver = Selenium::WebDriver.for :chrome, options: options, service: driver_service
       adjust_window_for_viewport!
+    end
+
+    # Connects to this machine for its own pages, rather than going out through Cloudflare, which can refuse us (#1749)
+    # or answer with a bot check (#1861). Only the connection changes: the page still sees its public hostname and
+    # presents its real certificate.
+    def local_server_args
+      host = Rails.configuration.x.card_screenshot_local_host
+      host.present? ? ["--host-resolver-rules=MAP #{host} 127.0.0.1"] : []
     end
 
     # Selenium Manager can't fetch a driver for Linux ARM, so CHROMEDRIVER_PATH points at an installed one
