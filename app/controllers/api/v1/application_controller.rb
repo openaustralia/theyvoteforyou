@@ -9,8 +9,10 @@ module Api
       private
 
       def require_key
-        # A missing key, or one sent as key[]= or key[x]=, mustn't reach find_by as nil, an array or a hash
-        @api_user = User.find_by(api_key: params[:key]) if params[:key].is_a?(String)
+        key = params[:key]
+        # A missing key, or one sent as key[]= or key[x]=, mustn't reach find_by as nil, an array or a hash. Nor should
+        # an empty or cut-off one, as it's no use as a secret even if an account somehow has it.
+        @api_user = User.find_by(api_key: key) if key.is_a?(String) && key.length >= User::API_KEY_LENGTH
         return if @api_user
 
         error = "You need a valid api key. Sign up for an account on #{Rails.configuration.project_name} to get one."
