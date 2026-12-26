@@ -47,12 +47,12 @@ class HomeController < ApplicationController
       # link to a paginated results for everything in that section
       @mps = Member.search params[:query], boost_where: { left_reason: "still_in_office" }, limit: 10
       @divisions = Division.search params[:query], limit: 10, includes: %i[wiki_motions whips division_info]
-      @policies = Policy.search params[:query], limit: 10
+      @policies = Policy.search params[:query], limit: 10, where: (policy(Policy).drafts? ? {} : { private: "published" })
     end
   end
 
   def history
-    @history = PaperTrail::Version.where("created_at > ?", 1.week.ago) +
+    @history = visible_versions.where("created_at > ?", 1.week.ago) +
                WikiMotion.where("created_at > ?", 1.week.ago)
     @history.sort_by! { |v| -v.created_at.to_i }
   end

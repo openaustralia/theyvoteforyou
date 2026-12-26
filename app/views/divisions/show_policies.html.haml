@@ -2,9 +2,10 @@
 
 %h2 Related Policies
 
-- unless @division.policies.empty?
+- policy_divisions = @division.policy_divisions.joins(:policy).merge(policy_scope(Policy)).order(:name)
+- unless policy_divisions.empty?
   %ul.division-policies-list.list-unstyled
-    - @division.policy_divisions.joins(:policy).order(:name).each do |policy_division|
+    - policy_divisions.each do |policy_division|
       %li.division-policy
         = simple_form_for :policy_division, url: update_policy_division_path(@division.url_params.merge(policy_id: policy_division.policy_id)), method: :patch, html: {class: 'division-policy-statement form-inline policyvote'} do |f|
           %label.division-policy-statement
