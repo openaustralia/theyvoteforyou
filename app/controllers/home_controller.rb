@@ -58,10 +58,18 @@ class HomeController < ApplicationController
   end
 
   def error404
-    render status: :not_found
+    render_error :not_found
   end
 
   def error500
-    render status: :internal_server_error
+    render_error :internal_server_error
+  end
+
+  private
+
+  # The error pages are only HTML. Looking for one in the format of, say, a missing .jpg raises, which turns the 404
+  # into a 500 and writes a backtrace to the log for every request.
+  def render_error(status)
+    request.format&.html? ? render(status: status) : head(status)
   end
 end
