@@ -1,4 +1,4 @@
-.PHONY: help host-setup setup aws-check deploy-production deploy-staging up services-up down clean clobber status logs shell test lint console dbconsole seed
+.PHONY: help host-setup setup aws-check sentry-check deploy-production deploy-staging up services-up down clean clobber status logs shell test lint console dbconsole seed
 
 help: ## Show this help (the default target)
 	@grep -hE '^[a-zA-Z0-9_.-]+:.*## ' $(MAKEFILE_LIST) | \
@@ -27,18 +27,30 @@ aws-check: ## Check for an AWS login (profile oaf), starting one if needed
 	  || { echo "ERROR: still not logged in to AWS (profile oaf)." >&2; exit 1; }
 	@echo "OK: logged in to AWS (profile oaf)"
 
-deploy-production: aws-check ## Deploy to production with Capistrano
+# lib/capistrano/tasks/sentry.rake records each deploy as a release, but only if the CLI is installed and logged in
+# here. Checked before a deploy rather than in `make setup`, as most people who set this up never deploy. Never stops a
+# deploy, which matters more than recording it.
+sentry-check: ## Install the Sentry CLI if it's missing, and check for a login
+	@command -v sentry >/dev/null 2>&1 || command -v sentry-cli >/dev/null 2>&1 || { \
+	  echo "Sentry CLI not found, installing it..."; \
+	  if command -v brew >/dev/null 2>&1; then brew install getsentry/tools/sentry; \
+	  else curl https://cli.sentry.dev/install -fsS | bash; fi; } || true
+	@if sentry auth status >/dev/null 2>&1 || sentry-cli info >/dev/null 2>&1; then echo "OK: logged in to Sentry"; \
+	else echo "WARNING: not logged in to Sentry, so a deploy won't be recorded there as a release." >&2; \
+	  echo "Run 'sentry auth login', in a new terminal if the CLI was only just installed." >&2; fi
+
+deploy-production: aws-check sentry-check ## Deploy to production with Capistrano
 	bundle exec cap production deploy
 
-deploy-staging: aws-check ## Deploy to staging with Capistrano
+deploy-staging: aws-check sentry-check ## Deploy to staging with Capistrano
 	bundle install
 	bundle exec cap staging deploy
 
 # The stack is defined in .devcontainer/compose.yaml (see "Development environment" in AGENTS.md).
 # --wait returns once every service passes its healthcheck, so the next command can use them straight away.
 COMPOSE := docker compose
-# Runs a command in the app container, or in a fresh one if it has stopped
-in_app = if [ -n "$$(docker compose ps -q --status running app)" ]; then docker compose exec app $(1); else $(COMPOSE) run --rm app $(1); fi
+# Runs a command in the app container, starting it first if it has stopped, so bin/setup has always run
+in_app = $(COMPOSE) up --wait -d app && $(COMPOSE) exec app $(1)
 
 up: ## Start everything, including the app at http://localhost:3000, once it's ready
 	$(COMPOSE) up --build --wait -d
@@ -73,7 +85,7 @@ status: ## Show each container's health, host ports, memory and CPU use, and whe
 logs: ## Follow the logs of every container (or SERVICE=app for one)
 	$(COMPOSE) logs -f $(SERVICE)
 shell: ## Open a shell in the app container, or in a fresh one if it has stopped (e.g. after a failed start)
-	@$(call in_app,bash)
+	@if [ -n "$$($(COMPOSE) ps -q --status running app)" ]; then $(COMPOSE) exec app bash; else $(COMPOSE) run --rm app bash; fi
 # The same checks as CI, in the app container; see "Tests and linting" in AGENTS.md
 test: ## Run the specs as CI does, after resetting the test database (ARGS=spec/models/x_spec.rb:42 to narrow)
 	@$(call in_app,bash -c 'bin/rails db:test:prepare && RAILS_ENV=test bin/rspec $(ARGS)')

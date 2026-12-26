@@ -16,7 +16,9 @@ The code is deployed using Capistrano. To deploy to production run:
 
 Each deploy notifies [Sentry](https://oaf-org-au.sentry.io/) of the new
 release so that errors can be linked back to the commits that introduced them.
-This runs on your machine as part of the deploy and needs a one-off setup:
+This runs on your machine as part of the deploy and needs a one-off setup.
+`make deploy-production` and `make deploy-staging` install the CLI if it's missing and remind you to log in, or you can
+run `make sentry-check` beforehand. To do it by hand:
 
 1. Install the [Sentry CLI](https://cli.sentry.dev/getting-started/) (v4,
    the `sentry` binary): `brew install getsentry/tools/sentry` on a Mac, or
