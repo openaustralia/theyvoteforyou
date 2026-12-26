@@ -76,13 +76,18 @@ describe HomeController, type: :request do
       end
     end
 
-    # Goes direct to MP page (only one MP covered by this postcode)
-    it do
+    it "lists the MP and the state's current senators for a postcode" do
       member_tony_abbott
-      VCR.use_cassette("openaustralia_postcode_api") do
-        get("/search?query=2088")
-        expect(response).to redirect_to("/people/representatives/warringah/tony_abbott")
-      end
+      create(:member, first_name: "Example", last_name: "Senator", house: "senate", constituency: "NSW")
+      create(:member, first_name: "Former", last_name: "Senator", house: "senate", constituency: "NSW", left_house: "2011-06-30")
+      create(:member, first_name: "Interstate", last_name: "Senator", house: "senate", constituency: "Queensland")
+
+      VCR.use_cassette("openaustralia_postcode_api") { get("/search?query=2088") }
+
+      page = Capybara.string(response.body)
+      expect(page.find_by_id("representatives").all(".member-name").map(&:text)).to eq ["Tony Abbott"]
+      expect(page.find_by_id("senators-nsw").all(".member-name").map(&:text)).to eq ["Example Senator"]
+      expect(page).to have_css("h2", text: "Senators for New South Wales")
     end
 
     # Two electorates cover this postcode
@@ -93,6 +98,48 @@ describe HomeController, type: :request do
     # Bad postcode
     it do
       VCR.use_cassette("openaustralia_postcode_api") { compare_static("/search?query=0000") }
+    end
+
+    context "with words rather than a postcode" do
+      # The ids Elasticsearch finds in each index. CI doesn't run it.
+      def stub_search(members: [])
+        { "members" => members, "divisions" => [], "policies" => [] }.each do |index, records|
+          hits = records.map { |record| { _index: "tvfy_#{index}_test", _id: record.id.to_s, _score: 1.0 } }
+          stub_request(:post, "#{ELASTICSEARCH_ROOT}tvfy_#{index}_test/_search").with(query: hash_including({})).to_return(
+            headers: { "Content-Type" => "application/json", "X-Elastic-Product" => "Elasticsearch" },
+            body: { hits: { total: { value: hits.size, relation: "eq" }, hits: hits } }.to_json
+          )
+        end
+      end
+
+      def names_in(section)
+        Capybara.string(response.body).find(section).all(".member-name").map(&:text)
+      end
+
+      it "shows someone once, however many times they were elected or changed party" do
+        person = create(:person)
+        earlier = create(:member, person: person, party: "Example Party", left_house: "2010-01-01")
+        current = create(:member, person: person, party: "Another Party", entered_house: "2010-01-01")
+        stub_search(members: [current, earlier])
+
+        get "/search", params: { query: "Christine Milne" }
+
+        expect(names_in("#people")).to eq ["Christine Milne"]
+        expect(response.body).to include("1 person")
+      end
+
+      it "lists a state's current senators first, by any name for the state" do
+        senator = create(:member, first_name: "Example", last_name: "Senator", house: "senate", constituency: "NSW")
+        former = create(:member, first_name: "Former", last_name: "Senator", house: "senate", constituency: "NSW", left_house: "2011-06-30")
+        stub_search(members: [senator, former])
+
+        ["NSW", "new south wales", "Senators for New South Wales"].each do |query|
+          get "/search", params: { query: query }
+
+          expect(names_in("#senators-nsw")).to eq ["Example Senator"]
+          expect(names_in("#people")).to eq ["Former Senator"]
+        end
+      end
     end
   end
 end
