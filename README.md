@@ -19,7 +19,6 @@
   <a href="https://github.com/openaustralia/theyvoteforyou/actions/workflows/rubyonrails.yml"><img src="https://img.shields.io/github/actions/workflow/status/openaustralia/theyvoteforyou/rubyonrails.yml?branch=main&amp;style=flat-square&amp;label=build" alt="Build status"></a>
   <a href="https://www.skylight.io/app/applications/WaEcq22vbGmE"><img src="https://badges.skylight.io/status/WaEcq22vbGmE.svg?token=vUJxZEeaJsAHAZwuG7jUg1kAynbWf1OKnhhXosl9ibc" alt="View performance data on Skylight"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0--or--later-101c37?style=flat-square" alt="Licence: AGPL 3.0 or later"></a>
-  <a href="#contributing"><img src="https://img.shields.io/badge/contributions-welcome-b8860b?style=flat-square" alt="Contributions welcome"></a>
 </p>
 
 ## Introduction
