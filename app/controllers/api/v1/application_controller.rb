@@ -9,14 +9,20 @@ module Api
       private
 
       def require_key
-        key = params[:key]
-        # A missing key, or one sent as key[]= or key[x]=, mustn't reach find_by as nil, an array or a hash. Nor should
-        # an empty or cut-off one, as it's no use as a secret even if an account somehow has it.
-        @api_user = User.find_by(api_key: key) if key.is_a?(String) && key.length >= User::API_KEY_LENGTH
+        @api_user = find_user(params[:key])
         return if @api_user
 
         error = "You need a valid api key. Sign up for an account on #{Rails.configuration.project_name} to get one."
         render json: { error: error }, status: :unauthorized
+      end
+
+      def find_user(key)
+        # A missing key, or one sent as key[]= or key[x]=, mustn't reach find_by as nil, an array or a hash. Nor should
+        # an empty or cut-off one, as it's no use as a secret even if an account somehow has it.
+        return unless key.is_a?(String) && key.length >= User::API_KEY_LENGTH
+
+        # MySQL ignores accents and case when it compares, so a long enough run of combining accents equals an empty key
+        User.where("CHAR_LENGTH(api_key) >= ?", User::API_KEY_LENGTH).find_by(api_key: key)
       end
 
       # The response is already rendered, so a failure here (e.g. a deadlock) is reported rather than turning it
