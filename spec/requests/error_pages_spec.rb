@@ -36,8 +36,8 @@ describe "Error pages", type: :request do
   end
 
   it "answers a failure that isn't in a page with a plain 500" do
-    allow(Person).to receive(:find).and_raise("an example failure")
-    get "/api/v1/people/1.json", params: { key: create(:user).api_key }
+    # Nobody has a person without any time in parliament, so asking for one's name fails
+    get "/api/v1/people/#{create(:person).id}.json", params: { key: create(:user).api_key }
 
     expect(response).to have_http_status(:internal_server_error)
     expect(response.body).to be_empty
