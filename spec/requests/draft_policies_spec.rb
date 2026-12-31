@@ -91,6 +91,15 @@ describe "Draft policies", type: :request do
     expect { get "/api/v1/policies/#{draft.id}.json", params: { key: staff.api_key } }.to raise_error(ActiveRecord::RecordNotFound)
   end
 
+  it "are left out of a division in the API, even for staff" do
+    division = create(:division)
+    [published, draft].each { |policy| create(:policy_division, division: division, policy: policy) }
+
+    get "/api/v1/divisions/#{division.id}.json", params: { key: staff.api_key }
+
+    expect(response.parsed_body["policy_divisions"].map { |connection| connection["policy"]["name"] }).to eq ["an example policy"]
+  end
+
   describe "in search" do
     # The search each policy request sends to Elasticsearch, which CI doesn't run
     def policy_search
