@@ -76,6 +76,14 @@ describe "API usage counting", type: :request do
     end
   end
 
+  it "doesn't take a run of combining accents, which MySQL treats as empty, for an account's empty key" do
+    user.update!(api_key: "")
+
+    get "/api/v1/people.json", params: { key: "\u0301" * User::API_KEY_LENGTH }
+
+    expect(response).to have_http_status(:unauthorized)
+  end
+
   it "doesn't count a request with an invalid key" do
     get "/api/v1/people.json", params: { key: "not-a-key" }
     expect(DailyApiUsage.count).to eq 0
