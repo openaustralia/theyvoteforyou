@@ -1,29 +1,24 @@
 <p align="center">
-  <a href="https://theyvoteforyou.org.au">
-    <img src="app/assets/images/tvfy_general_social_card.png" width="600"
-      alt="They Vote For You: how does your MP vote on the issues that matter to you?">
-  </a>
+  <a href="https://theyvoteforyou.org.au"><img src="docs/images/readme-banner.png" width="100%" alt="They Vote for You: how does your MP vote on the issues that matter to you?"></a>
+</p>
+
+<h3 align="center">See how your MP votes in Federal Parliament</h3>
+
+<p align="center">The code behind <a href="https://theyvoteforyou.org.au">theyvoteforyou.org.au</a></p>
+
+<p align="center">
+  <a href="https://theyvoteforyou.org.au"><b>Website</b></a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="https://theyvoteforyou.org.au/help/data">API</a> ·
+  <a href="#contributing">Contributing</a> ·
+  <a href="#support-our-work">Support our work</a>
 </p>
 
 <p align="center">
-  The code behind <a href="https://theyvoteforyou.org.au">theyvoteforyou.org.au</a>, which shows how your MP votes in
-  Federal Parliament.
-</p>
-
-<p align="center">
-  <a href="#getting-started">Getting started</a> · <a href="#documentation">Documentation</a> ·
-  <a href="#contributing">Contributing</a> · <a href="#support-our-work">Support</a> · <a href="#licence">Licence</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/openaustralia/theyvoteforyou/actions/workflows/rubyonrails.yml"><img
-    src="https://github.com/openaustralia/theyvoteforyou/actions/workflows/rubyonrails.yml/badge.svg"
-    alt="Build status"></a>
-  <a href="https://www.skylight.io/app/applications/WaEcq22vbGmE"><img
-    src="https://badges.skylight.io/status/WaEcq22vbGmE.svg?token=vUJxZEeaJsAHAZwuG7jUg1kAynbWf1OKnhhXosl9ibc"
-    alt="View performance data on Skylight"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue"
-    alt="Licence: AGPL-3.0-or-later"></a>
+  <a href="https://github.com/openaustralia/theyvoteforyou/actions/workflows/rubyonrails.yml"><img src="https://img.shields.io/github/actions/workflow/status/openaustralia/theyvoteforyou/rubyonrails.yml?branch=main&amp;style=flat-square&amp;label=build" alt="Build status"></a>
+  <a href="https://www.skylight.io/app/applications/WaEcq22vbGmE"><img src="https://badges.skylight.io/status/WaEcq22vbGmE.svg?token=vUJxZEeaJsAHAZwuG7jUg1kAynbWf1OKnhhXosl9ibc" alt="View performance data on Skylight"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0--or--later-101c37?style=flat-square" alt="Licence: AGPL 3.0 or later"></a>
 </p>
 
 ## Introduction
@@ -39,7 +34,7 @@ Over 10 years ago the pioneering [Public Whip](http://www.publicwhip.org.uk/) pr
 
 ### Process overview
 
-The [OpenAustralia.org](https://www.openaustralia.org.au) project
+The [OpenAustralia.org.au](https://www.openaustralia.org.au) project
 [parses](https://github.com/openaustralia/openaustralia-parser) the Australian
 Federal Hansard into [ParlParse](http://parser.theyworkforyou.com/) format (this
 due to its history of being a fork of the UK
@@ -55,7 +50,7 @@ loaded.
 On a fresh machine, run `bin/setup-host`, which installs the [requirements](docs/development.md#requirements), then
 runs `make setup`. With the requirements already installed:
 
-```
+```sh
 make setup
 bundle exec rails s
 ```
@@ -82,21 +77,22 @@ Contributions are welcome. This repository follows the OpenAustralia Foundation'
 branches, pull requests, sign-off and how to disclose help from AI tools. Report a bug or suggest a feature in
 [GitHub issues](https://github.com/openaustralia/theyvoteforyou/issues).
 
+<a href="https://github.com/openaustralia/theyvoteforyou/graphs/contributors"><img src="https://contrib.rocks/image?repo=openaustralia/theyvoteforyou&amp;max=24&amp;columns=12" alt="People who have contributed to They Vote for You"></a>
+
 ## Support our work
 
-We're powered by donations from people like you. Your donations keep They Vote For You running.
+We're powered by donations from people like you. Your donations keep They Vote for You running.
 
-[![Donate](https://img.shields.io/badge/Donate-800000?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI+PHBhdGggZD0iTTEyIDIxLjM1bC0xLjQ1LTEuMzJDNS40IDE1LjM2IDIgMTIuMjggMiA4LjUgMiA1LjQyIDQuNDIgMyA3LjUgM2MxLjc0IDAgMy40MS44MSA0LjUgMi4wOUMxMy4wOSAzLjgxIDE0Ljc2IDMgMTYuNSAzIDE5LjU4IDMgMjIgNS40MiAyMiA4LjVjMCAzLjc4LTMuNCA2Ljg2LTguNTUgMTEuNTRMMTIgMjEuMzV6Ii8+PC9zdmc+)](https://donate.oaf.org.au)
-[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor_on_GitHub-800000?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/openaustralia)
+<a href="https://donate.oaf.org.au"><img src="https://img.shields.io/badge/Donate-800000?style=for-the-badge" alt="Donate"></a>
+<a href="https://github.com/sponsors/openaustralia"><img src="https://img.shields.io/badge/Sponsor_on_GitHub-24292f?style=for-the-badge&amp;logo=githubsponsors" alt="Sponsor on GitHub"></a>
 
-OpenAustralia Foundation is an online library and a charity registered with ACNC, endorsed for charity tax
-concessions. At this time, donations are **not** tax deductible.
+<sub>OpenAustralia Foundation is an online library and a charity registered with [ACNC](https://www.acnc.gov.au/charity/charities/6bf25724-39af-e811-a960-000d3ad24282/profile), endorsed for charity tax concessions. At this time, donations are **not** tax deductible.</sub>
 
 ## Credits
 
 The hand logo is by Miška Mandić.
 
-This project uses some icons from the noun project under creative commons licenses:
+This project uses some icons from the Noun Project under Creative Commons licences:
 
 * Check icon by useiconic.com from The Noun Project
 http://thenounproject.com/term/check/45904/
@@ -109,6 +105,6 @@ https://thenounproject.com/icon/user-3692903/
 
 ## Licence
 
-They Vote For You is free software under the
+They Vote for You is free software under the
 [GNU Affero General Public License](https://www.gnu.org/licenses/agpl-3.0.html), version 3 or later. It builds on
 the UK Public Whip. See [LICENSE](LICENSE) for the full terms.

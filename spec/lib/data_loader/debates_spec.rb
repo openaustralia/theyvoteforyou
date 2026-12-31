@@ -71,6 +71,15 @@ describe DataLoader::Debates do
       expect { described_class.load!(date) }.not_to change(DivisionInfo, :count)
     end
 
+    it "saves none of the day when one of its divisions fails" do
+      second_division = xml.index('divnumber="2"')
+      broken = xml[0...second_division] + xml[second_division..].sub(%r{uk\.org\.publicwhip/member/\d+}, "uk.org.publicwhip/member/0")
+      stub_request(:get, url_for("representatives")).to_return(body: broken, headers: { "Content-Type" => "text/xml" })
+
+      expect { load_divisions }.to raise_error("Couldn't find member by gid uk.org.publicwhip/member/0")
+      expect(Division.count).to eq(0)
+    end
+
     context "when the XML marks the day as a proof" do
       let(:xml) { super().sub("<debates>", '<debates proof="1">') }
 
@@ -107,6 +116,117 @@ describe DataLoader::Debates do
       allow(Mechanize).to receive(:new).and_call_original
       load_divisions
       expect(Mechanize).to have_received(:new).once
+    end
+
+    describe DataLoader::DailyDivisions do
+      let(:empty_day) { date + 1 }
+      let(:reps_index) { "#{Rails.configuration.xml_data_base_url}scrapedxml/representatives_debates/" }
+      let(:published) { { stamp: "2009-11-26 09:05", xml: xml } }
+
+      def listing(stamp)
+        dates = [date, empty_day].map { |day| %(<a href="#{day}.xml">#{day}.xml</a>          #{stamp}  10K) }
+        "<html><body><pre>#{dates.join}</pre></body></html>"
+      end
+
+      around do |example|
+        original = Rails.cache
+        Rails.cache = ActiveSupport::Cache::MemoryStore.new
+        example.run
+      ensure
+        Rails.cache = original
+      end
+
+      before do
+        stub_request(:get, reps_index).to_return { { body: listing(published[:stamp]), headers: { "Content-Type" => "text/html" } } }
+        stub_request(:get, "#{Rails.configuration.xml_data_base_url}scrapedxml/senate_debates/")
+          .to_return(body: "<html><body><pre></pre></body></html>", headers: { "Content-Type" => "text/html" })
+        stub_request(:get, url_for("representatives")).to_return { { body: published[:xml], headers: { "Content-Type" => "text/xml" } } }
+        stub_request(:get, DataLoader::Debates.xml_url("representatives", empty_day))
+          .to_return(body: "<debates></debates>", headers: { "Content-Type" => "text/xml" })
+      end
+
+      def load_published
+        described_class.load!(from: date, to: empty_day)
+      end
+
+      it "loads a published day the database does not have, and does not fetch it or an empty day again" do
+        load_published
+        ids = Division.order(:number).pluck(:id)
+        vote_ids = Vote.order(:id).pluck(:id)
+        expect(ids.size).to eq(2)
+        Division.where(date: date).find_each { |division| division.update!(proof: false) }
+
+        load_published
+        expect(Division.order(:number).pluck(:id)).to eq(ids)
+        expect(Vote.order(:id).pluck(:id)).to eq(vote_ids)
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.once
+        expect(a_request(:get, DataLoader::Debates.xml_url("representatives", empty_day))).to have_been_made.once
+      end
+
+      it "does not give a division a new id when the published day is renumbered" do
+        load_published
+        before = Division.order(:number).pluck(:id, :number)
+        published[:stamp] = "2099-01-01 00:00"
+        published[:xml] = xml.sub('divnumber="1"', 'divnumber="9"')
+
+        load_published
+        expect(Division.order(:number).pluck(:id, :number)).to eq(before)
+
+        load_published
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.twice
+      end
+
+      # The fixture's two divisions have the same title.
+      it "does not swap two divisions with the same title when their numbers are swapped" do
+        load_published
+        before = Division.order(:number).pluck(:id, :number, :clock_time)
+        published[:stamp] = "2099-01-01 00:00"
+        published[:xml] = xml.sub("<debates>", '<debates proof="0">').gsub(/divnumber="([12])"/) { %(divnumber="#{3 - Regexp.last_match(1).to_i}") }
+
+        load_published
+        expect(Division.order(:number).pluck(:id, :number, :clock_time)).to eq(before)
+      end
+
+      it "saves corrected votes and rebuilds the totals when a proof day goes final" do
+        published[:xml] = xml.sub("<debates>", '<debates proof="1">')
+        load_published
+        division = Division.find_by!(number: 1)
+        majority = division.division_info.aye_majority
+        voter = division.votes.find_by!(vote: "aye", teller: false).member
+        corrected = xml.sub("<debates>", '<debates proof="0">')
+        published[:xml] = corrected.sub(/id="#{voter.gid}"([^>]*) vote="aye"/, %(id="#{voter.gid}"\\1 vote="no"))
+        expect(published[:xml]).not_to eq(corrected)
+
+        load_published
+        expect(Division.order(:number).pluck(:id, :proof)).to eq([[division.id, false], [Division.find_by!(number: 2).id, false]])
+        expect(Vote.find_by!(division: division, member: voter).vote).to eq("no")
+        expect(DivisionInfo.find_by!(division: division).aye_majority).to eq(majority - 2)
+      end
+
+      it "does not download a newer final file again once it has changed nothing" do
+        published[:xml] = xml.sub("<debates>", '<debates proof="0">')
+        load_published
+        published[:stamp] = "2099-01-01 00:00"
+
+        2.times { load_published }
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.twice
+      end
+
+      it "fetches a proof day again when its updated_at is already newer than the file" do
+        load_published
+        Division.where(date: date).find_each { |division| division.update!(proof: true) }
+
+        load_published
+        expect(a_request(:get, url_for("representatives"))).to have_been_made.twice
+      end
+
+      it "logs a dry run and writes nothing" do
+        allow(Rails.logger).to receive(:info)
+        described_class.load!(from: date, to: empty_day, dry_run: true)
+        expect(Division.count).to eq(0)
+        expect(Rails.cache.read("hansard_checked/representatives/#{empty_day}")).to be_nil
+        expect(Rails.logger).to have_received(:info).with("representatives #{date}: would load")
+      end
     end
   end
 

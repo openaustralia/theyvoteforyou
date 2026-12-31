@@ -166,14 +166,14 @@ namespace :application do
       end
     end
 
-    desc "Reload members, offices and electorates - load yesterday's divisions - update caches"
-    task daily: :environment do
-      # Get yesterday's system date to avoid Rails UTC timezone
-      yesterday = Time.zone.now.yesterday.to_date.to_s
-
-      task("application:load:members").invoke
-      task("application:load:divisions").invoke(yesterday)
-      task("application:cache:all").invoke
+    desc "Reload members, offices and electorates, load published divisions, and update caches. DRY_RUN=1 only logs"
+    task daily: %i[environment set_logger_to_stdout] do
+      # Published Hansard days missing from the database, and proof or unknown
+      # days. See #1820 and #1793. DRY_RUN=1 logs each house-day and writes nothing.
+      dry_run = ENV["DRY_RUN"] == "1"
+      task("application:load:members").invoke unless dry_run
+      DataLoader::DailyDivisions.load!(dry_run: dry_run)
+      task("application:cache:all").invoke unless dry_run
     end
 
     desc "Load Popolo data from a URL"

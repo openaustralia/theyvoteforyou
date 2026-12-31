@@ -9,6 +9,10 @@ on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -53,6 +57,13 @@ jobs:
       # Add or replace test runners here
       - name: Run tests
         run: bin/rake
+      - name: Upload coverage to Qlty
+        # Dependabot and fork runs get no repository secrets, so the upload can't sign in
+        if: github.actor != 'dependabot[bot]' && !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+        uses: qltysh/qlty-action/coverage@56bee2d751c94b7bd8de22f64c9b5f398048e13f # v2.8.1
+        with:
+          token: ${{ secrets.QLTY_COVERAGE_TOKEN }}
+          files: coverage/.resultset.json
 
   # The new server runs Ubuntu 26.04 on ARM (#1702), so run the specs there too. That builds the native gems on ARM
   # (#1710) before a deploy does. It does not block merging while it is new, so a problem with the runner image cannot
