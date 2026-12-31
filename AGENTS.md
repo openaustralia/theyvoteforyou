@@ -96,6 +96,20 @@ update RuboCop or its plugins, change the versions in `.qlty/qlty.toml` to match
 Specs use RSpec with Capybara (features), FactoryBot, VCR/WebMock for external HTTP (cassettes in
 `spec/vcr_cassettes`), and SimpleCov with `app/controllers/admin/` and `app/dashboards/` filtered out of coverage.
 
+### Writing specs
+
+Follow [Better Specs](https://www.betterspecs.org/) in new specs, and in the examples you change. In particular:
+
+- Name the method in `describe`: `.finish` for a class method, `#finish` for an instance method.
+- Start each `context` with "when", "with" or "without".
+- Keep descriptions under 40 characters, in the present tense, without "should".
+- Check one thing per example. Slow specs, such as feature specs, can check several.
+- Use `subject` and `let` rather than instance variables.
+- Mock only what the specs can't use, such as external HTTP (use VCR or WebMock), and run this repository's own code for
+  real.
+
+Many older specs don't follow this yet. Leave them alone unless you're changing them anyway.
+
 ### Test gotchas worth knowing before you debug
 
 - **HTMLTidy must be on `PATH`.** `spec/html_compare_helper.rb` shells out to the `tidy` binary to normalise HTML before
