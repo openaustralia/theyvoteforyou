@@ -30,6 +30,9 @@ class Policy < ApplicationRecord
   has_many :watches, as: :watchable, dependent: :destroy, inverse_of: :watchable
   belongs_to :user
 
+  # The utf8mb4_0900_ai_ci collation counts trailing spaces when matching names (ADR 0010)
+  normalizes :name, with: ->(name) { name.strip }
+
   validates :name, :description, :private, presence: true
   validates :name, uniqueness: { case_sensitive: false }, length: { maximum: 100 }
 

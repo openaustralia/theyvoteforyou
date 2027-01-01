@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
   create_table "ai_division_summaries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "division_id", null: false
     t.string "model", null: false
@@ -161,14 +161,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
     t.index ["address", "lifted_at"], name: "index_email_suppressions_on_address_and_lifted_at"
   end
 
-  create_table "flipper_features", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
+  create_table "flipper_features", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "key", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_flipper_features_on_key", unique: true
   end
 
-  create_table "flipper_gates", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
+  create_table "flipper_gates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "feature_key", null: false
     t.string "key", null: false
     t.string "value"
@@ -249,7 +249,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
     t.text "extra_large_image_url"
   end
 
-  create_table "people_distances", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
+  create_table "people_distances", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "person1_id", null: false
     t.integer "person2_id", null: false
     t.integer "nvotessame", null: false

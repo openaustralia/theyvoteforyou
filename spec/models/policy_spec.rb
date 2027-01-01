@@ -19,6 +19,12 @@ describe Policy do
     expect(policy.errors[:name]).to include("is too long (maximum is 100 characters)")
   end
 
+  it "strips surrounding spaces from the name" do
+    policy = create(:policy, name: " a policy about example things ")
+
+    expect(policy.name).to eq "a policy about example things"
+  end
+
   describe "#status" do
     it "private is 0" do
       policy.private = 0

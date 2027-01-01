@@ -19,7 +19,11 @@ module Api
       def find_user(key)
         # A missing key, or one sent as key[]= or key[x]=, mustn't reach find_by as nil, an array or a hash. Nor should
         # an empty or cut-off one, as it's no use as a secret even if an account somehow has it.
-        return unless key.is_a?(String) && key.length >= User::API_KEY_LENGTH
+        return unless key.is_a?(String)
+
+        # rstrip because the collation counts trailing spaces (ADR 0010)
+        key = key.rstrip
+        return unless key.length >= User::API_KEY_LENGTH
 
         # MySQL ignores accents and case when it compares, so a long enough run of combining accents equals an empty key
         User.where("CHAR_LENGTH(api_key) >= ?", User::API_KEY_LENGTH).find_by(api_key: key)

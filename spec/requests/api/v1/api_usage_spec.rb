@@ -10,6 +10,11 @@ describe "API usage counting", type: :request do
     expect(DailyApiUsage.find_by(user: user, date: Time.current.utc.to_date).count).to eq 1
   end
 
+  it "accepts a key with a trailing space" do
+    get "/api/v1/people.json", params: { key: "#{user.api_key} " }
+    expect(response).to have_http_status(:ok)
+  end
+
   it "logs the request against the key's user" do
     get "/api/v1/people.json", params: { key: user.api_key }
     expect(ApiStatistic.last.user).to eq user
