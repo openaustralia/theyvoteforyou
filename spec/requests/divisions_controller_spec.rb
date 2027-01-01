@@ -394,10 +394,13 @@ describe DivisionsController, type: :request do
         it "gives the same explanation, and keeps the first click's connection, when it gets past the validation" do
           division = division_representatives_2006_12_06_3
           policy1
-          # Saves the first click's connection just after the second has checked that there isn't one
+          saved = false
+          # Saves the first click's connection just after the second has checked that there isn't one. Only once, as the
+          # page that comes back can make the same kind of check.
           save_first_click = lambda do |event|
-            next unless event.payload[:name] == "PolicyDivision Exists?"
+            next if saved || event.payload[:name] != "PolicyDivision Exists?"
 
+            saved = true
             first_click.execute("INSERT INTO policy_divisions (division_id, policy_id, vote) VALUES (#{division.id}, #{policy1.id}, 'aye')")
           end
 
