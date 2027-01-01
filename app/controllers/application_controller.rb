@@ -35,6 +35,11 @@ class ApplicationController < ActionController::Base
     Flipper.enabled?(:ai_disclosure)
   end
 
+  # Edits to policies, without those to drafts the reader can't see
+  def visible_versions
+    PaperTrail::Version.where(policy_id: policy_scope(Policy).select(:id))
+  end
+
   # Attach the signed-in user to Sentry events so errors show who was affected.
   # Sentry's Rack middleware resets the scope every request, so this can't leak
   # between requests. The id only, never email or name - look the id up in the

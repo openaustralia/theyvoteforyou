@@ -1,6 +1,15 @@
 # frozen_string_literal: true
 
 class PolicyPolicy < ApplicationPolicy
+  # A draft can say something wildly wrong about how someone votes, so only the staff working on it can see it
+  def show?
+    record.published? || drafts?
+  end
+
+  def drafts?
+    !!user&.staff?
+  end
+
   def create?
     user&.staff?
   end
@@ -16,9 +25,8 @@ class PolicyPolicy < ApplicationPolicy
   # https://gist.github.com/Burgestrand/4b4bc22f31c8a95c425fc0e30d7ef1f5
 
   class Scope < ApplicationPolicy::Scope
-    # NOTE: Be explicit about which records you allow access to!
-    # def resolve
-    #   scope.all
-    # end
+    def resolve
+      user&.staff? ? scope.all : scope.published
+    end
   end
 end

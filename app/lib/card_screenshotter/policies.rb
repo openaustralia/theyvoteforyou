@@ -8,7 +8,7 @@ module CardScreenshotter
 
       def run
         screenshotter = CardScreenshotter::Utils.new
-        policies = Policy.all
+        policies = Policy.published
         progress = ProgressBar.create(total: policies.count, format: "%t: |%B| %E %a")
         policies.each do |policy|
           screenshotter.screenshot_and_save(url(policy), save_path(policy))

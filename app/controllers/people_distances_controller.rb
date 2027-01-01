@@ -56,7 +56,7 @@ class PeopleDistancesController < ApplicationController
     member2 = Member.find_with_url_params(house: params[:house2], mpc: params[:mpc2], mpn: params[:mpn2])
     return render "members/member_not_found", status: :not_found if member1.nil? || member2.nil?
 
-    @policy = Policy.find(params[:id])
+    @policy = policy_scope(Policy).find(params[:id])
 
     canonical_member1 = member1.person.latest_member
     canonical_member2 = member2.person.latest_member

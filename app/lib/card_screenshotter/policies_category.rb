@@ -8,7 +8,7 @@ module CardScreenshotter
 
       def run
         screenshotter = CardScreenshotter::Utils.new
-        policies = Policy.all
+        policies = Policy.published
         number_of_images = PolicyPersonDistance.all_categories.count * policies.count
         progress = ProgressBar.create(title: "Policies screenshots per voting category", total: number_of_images, format: "%t: |%B| %E %a")
         policies.each do |policy|

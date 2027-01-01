@@ -8,7 +8,7 @@ module CardScreenshotter
 
       def run
         screenshotter = CardScreenshotter::Utils.new
-        ppds = PolicyPersonDistance.all
+        ppds = PolicyPersonDistance.published
         progress = ProgressBar.create(title: "Members votes on policies screenshots", total: ppds.count, format: "%t: |%B| %E %a")
         ppds.find_each do |ppd|
           screenshotter.screenshot_and_save(url(ppd), save_path(ppd))

@@ -21,4 +21,5 @@
   %p
     There are no published policies yet. Go ahead and #{link_to "make the first one", new_policy_path}.
 
-%p See also #{link_to "draft policies", drafts_policies_path}.
+- if policy(Policy).drafts?
+  %p See also #{link_to "draft policies", drafts_policies_path}.
