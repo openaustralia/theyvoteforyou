@@ -103,6 +103,9 @@ module Publicwhip
     # LogApiCallJob. Off in test, as CI has no Elasticsearch
     config.x.log_api_calls_to_elasticsearch = true
     config.x.openaustralia_api_key = nil
+    # A hostname that this machine's own web server answers for, so social cards can be screenshotted without going out
+    # through Cloudflare. Leave empty to look the hostname up as usual.
+    config.x.card_screenshot_local_host = nil
     config.x.kibana_dashboards = config_for(:kibana_dashboards)
     config.contact_email = "contact@theyvoteforyou.org.au"
 
