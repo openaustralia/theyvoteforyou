@@ -55,7 +55,7 @@ module HTMLCompareHelper
 
   # Convert into a form where html can be reliably diff'd
   def normalise_html(text)
-    tidy(text)
+    tidy(text.gsub(/ nonce=(["'])[^"']*\1/, ""))
   end
 
   def normalise_xml(text)
