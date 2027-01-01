@@ -379,21 +379,36 @@ describe DivisionsController, type: :request do
         expect(division.policy_divisions.where(policy: policy1).pluck(:vote)).to eq ["aye"]
       end
 
-      it "gives the same explanation when a double click gets past the validation" do
-        division = division_representatives_2006_12_06_3
-        policy1
-        # Connects the policy just after the validation has checked that it isn't connected, as the first click would
-        first_click = lambda do |event|
-          next unless event.payload[:name] == "PolicyDivision Exists?"
+      # The first click's request has its own database connection, so what it saves stays when the second is refused. That
+      # also puts it outside the transaction that cleans up after each example, which has to end before it can be removed.
+      describe "a double click" do
+        first_click = nil
 
-          PolicyDivision.new(division: division, policy: policy1, vote: "aye").save!(validate: false)
+        before { first_click = ActiveRecord::Base.connection_db_config.new_connection }
+
+        after(:context) do # rubocop:disable RSpec/BeforeAfterAll -- `after` runs before that transaction ends
+          first_click.execute("DELETE FROM policy_divisions")
+          first_click.disconnect!
         end
 
-        ActiveSupport::Notifications.subscribed(first_click, "sql.active_record") do
-          post "/divisions/representatives/2006-12-06/3/policies/create", params: { policy_division: { policy_id: policy1.id, vote: "no" } }
-        end
+        it "gives the same explanation, and keeps the first click's connection, when it gets past the validation" do
+          division = division_representatives_2006_12_06_3
+          policy1
+          # Saves the first click's connection just after the second has checked that there isn't one
+          save_first_click = lambda do |event|
+            next unless event.payload[:name] == "PolicyDivision Exists?"
 
-        expect(response.body).to include("Policy is already connected to this division")
+            first_click.execute("INSERT INTO policy_divisions (division_id, policy_id, vote) VALUES (#{division.id}, #{policy1.id}, 'aye')")
+          end
+
+          ActiveSupport::Notifications.subscribed(save_first_click, "sql.active_record") do
+            post "/divisions/representatives/2006-12-06/3/policies/create", params: { policy_division: { policy_id: policy1.id, vote: "no" } }
+          end
+
+          expect(response.body).to include("Policy is already connected to this division")
+          # A locking read, as an ordinary one only shows what was there when the example's transaction began
+          expect(PolicyDivision.lock.where(division: division, policy: policy1).pluck(:vote)).to eq ["aye"]
+        end
       end
 
       it "updates an existing connection without erroring" do
