@@ -43,6 +43,30 @@ describe CardScreenshotter::Utils do
     end
   end
 
+  describe "loading pages from the local web server" do
+    def browser_args
+      args = nil
+      allow(Selenium::WebDriver).to receive(:for) do |_, options:, **|
+        args = options.args
+        driver
+      end
+      described_class.new
+      args
+    end
+
+    after { Rails.configuration.x.card_screenshot_local_host = nil }
+
+    it "connects to this machine for the configured hostname" do
+      Rails.configuration.x.card_screenshot_local_host = "votes.example.org"
+
+      expect(browser_args).to include("--host-resolver-rules=MAP votes.example.org 127.0.0.1")
+    end
+
+    it "looks hostnames up as usual when none is configured" do
+      expect(browser_args).not_to include(a_string_matching("host-resolver-rules"))
+    end
+  end
+
   describe "#screenshot" do
     it "wraps errors in ScreenshotError, keeping the url in the message and the original error as the cause" do
       allow(driver).to receive(:get).and_raise(Net::ReadTimeout)

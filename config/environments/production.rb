@@ -92,6 +92,7 @@ Rails.application.configure do
     protocol: "https",
     host: "theyvoteforyou.org.au"
   }
+  config.x.card_screenshot_local_host = "theyvoteforyou.org.au"
   config.action_mailer.smtp_settings = {
     address: Rails.application.credentials.smtp.server!,
     port: 2525,

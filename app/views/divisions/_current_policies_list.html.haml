@@ -1,6 +1,7 @@
-- unless division.policies.empty?
+- policies = policy_scope(division.policies).order(:name)
+- unless policies.empty?
   %ul.division-policies-list.list-unstyled
-    - division.policies.order(:name).each do |policy|
+    - policies.each do |policy|
       %li.division-policy
         %p.division-policy-statement
           People who are
@@ -13,4 +14,4 @@
             = vote_display PolicyDivision.vote_without_strong(division.policy_division(policy).vote)
 
 - if policy(PolicyDivision).new?
-  = link_to("#{division.policies.empty? ? "Does this division relate to a policy?" : "Add or update related policies"}", division_policies_path(division.url_params), class: 'small division-related-policies-edit-link' , title: "Show or change the polices which vote on this division")
+  = link_to("#{policies.empty? ? "Does this division relate to a policy?" : "Add or update related policies"}", division_policies_path(division.url_params), class: 'small division-related-policies-edit-link' , title: "Show or change the polices which vote on this division")

@@ -87,25 +87,33 @@ module MembersHelper
     end
   end
 
-  # size can be one of :small, :large, :extra_large
+  # size can be one of :small, :large, :extra_large. A person without a portrait gets a placeholder at the same size.
   def member_image(member, size, options = {})
-    case size
-    when :small
-      small_member_image(member, options)
-    when :large
-      large_member_image(member, options)
-    when :extra_large
-      extra_large_member_image(member, options)
-    else
-      raise "Unexpected size #{size}"
-    end
+    image = case size
+            when :small
+              small_member_image(member, options)
+            when :large
+              large_member_image(member, options)
+            when :extra_large
+              extra_large_member_image(member, options)
+            else
+              raise "Unexpected size #{size}"
+            end
+    image || member_image_placeholder(member, size, options)
   end
 
-  # On a card a missing portrait leaves a visible hole, so show a placeholder
-  # at the same size instead of nothing
-  def card_member_image(member, size)
-    member_image(member, size) ||
-      image_tag("generic-person.svg", alt: "Generic person illustration", size: member.public_send(:"#{size}_image_size"))
+  # The same for long lists, where each portrait only loads as it scrolls into view (img.lazy in global.js)
+  def lazy_member_image(member, size, options = {})
+    return member_image(member, size, options) unless member.public_send(:"show_#{size}_image?")
+
+    source = member.public_send(:"#{size}_image_url")
+    lazy_options = options.merge(data: { original: source }, class: class_names(options[:class], "lazy"))
+    safe_join([image_tag("", lazy_options), content_tag(:noscript, image_tag(source, options))])
+  end
+
+  def member_image_placeholder(member, size, options = {})
+    options = { size: member.public_send(:"#{size}_image_size") }.merge(options, alt: "Generic person illustration")
+    image_tag("generic-person.svg", options)
   end
 
   def policies_under_category(member, category)

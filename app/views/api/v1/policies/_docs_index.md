@@ -11,5 +11,5 @@ Parameter     | Description
 `id`          | A unique identifier for this policy. Use the `id` to get more information about this policy
 `name`        | A short name for the policy
 `description` | More detail on what the policy means
-`provisional` | `true` or `false`. A provisional policy isn't yet "complete" and isn't visible by default in comparisons with people
+`provisional` | Always `false`. Draft policies aren't available through the API
 `last_edited_at` | Time that the policy was last edited (in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format)

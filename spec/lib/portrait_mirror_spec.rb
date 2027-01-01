@@ -21,6 +21,11 @@ describe PortraitMirror do
         mirror
         expect(File.binread(path)).to eq "jpeg bytes"
       end
+
+      it "lets the web server, which runs as another user, read the portrait" do
+        mirror
+        expect(File.stat(path).mode & 0o777).to eq 0o644
+      end
     end
 
     it "gives up on a host that does not answer rather than waiting on Net::HTTP defaults" do

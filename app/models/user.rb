@@ -34,6 +34,8 @@
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #
 class User < ApplicationRecord
+  API_KEY_LENGTH = 20
+
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable and :omniauthable
   # TODO: Re-enable :async when upgraded Devise to 4.x and Rails to 5.x
@@ -121,8 +123,9 @@ class User < ApplicationRecord
     end
   end
 
-  def recent_changes(size)
-    changes = PaperTrail::Version.order(created_at: :desc).where(whodunnit: self).limit(size) +
+  # versions - The policy edits to include, for leaving out any the reader can't see
+  def recent_changes(size, versions: PaperTrail::Version.all)
+    changes = versions.order(created_at: :desc).where(whodunnit: self).limit(size) +
               WikiMotion.order(created_at: :desc).where(user: self).limit(size)
     changes.sort_by { |v| -v.created_at.to_i }.take(size)
   end
@@ -137,7 +140,7 @@ class User < ApplicationRecord
   end
 
   def self.random_api_key
-    Digest::MD5.base64digest(rand.to_s + Time.zone.now.to_s)[0...20]
+    Digest::MD5.base64digest(rand.to_s + Time.zone.now.to_s)[0...API_KEY_LENGTH]
   end
 
   # Send all devise emails in the background

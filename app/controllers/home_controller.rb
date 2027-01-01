@@ -47,21 +47,29 @@ class HomeController < ApplicationController
       # link to a paginated results for everything in that section
       @mps = Member.search params[:query], boost_where: { left_reason: "still_in_office" }, limit: 10
       @divisions = Division.search params[:query], limit: 10, includes: %i[wiki_motions whips division_info]
-      @policies = Policy.search params[:query], limit: 10
+      @policies = Policy.search params[:query], limit: 10, where: (policy(Policy).drafts? ? {} : { private: "published" })
     end
   end
 
   def history
-    @history = PaperTrail::Version.where("created_at > ?", 1.week.ago) +
+    @history = visible_versions.where("created_at > ?", 1.week.ago) +
                WikiMotion.where("created_at > ?", 1.week.ago)
     @history.sort_by! { |v| -v.created_at.to_i }
   end
 
   def error404
-    render status: :not_found
+    render_error :not_found
   end
 
   def error500
-    render status: :internal_server_error
+    render_error :internal_server_error
+  end
+
+  private
+
+  # The error pages are only HTML. Looking for one in the format of, say, a missing .jpg raises, which turns the 404
+  # into a 500 and writes a backtrace to the log for every request.
+  def render_error(status)
+    request.format&.html? ? render(status: status) : head(status)
   end
 end

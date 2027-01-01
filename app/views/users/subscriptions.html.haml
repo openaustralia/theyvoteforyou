@@ -19,15 +19,15 @@
           and confirm the new one, or
           = link_to "ask for a password reset", new_user_password_path
           and complete it. Your subscriptions below are kept.
-    - if @user.watched_policies.any?
+    - if @policies.any?
       %p
         You have subscribed to receive emails whenever the following
-        = pluralize(@user.watched_policies.size, "policy")
+        = pluralize(@policies.size, "policy")
         or
-        = @user.watched_policies.one? ? "its" : "their"
+        = @policies.one? ? "its" : "their"
         related divisions are updated:
       %ul.subscriptions-list.subscriptions-list-removals.object-list-compact.list-unstyled
-        - @user.watched_policies.each do |policy|
+        - @policies.each do |policy|
           %li.object-item{id: "policy" + policy.id.to_s}
             = link_to capitalise_initial_character(policy.name_with_for), policy
             = button_to watch_policy_path(policy), class: "btn btn-link btn-sm btn-unsubscribe", form_class: "object-secondary-inline" do

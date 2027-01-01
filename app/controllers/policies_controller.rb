@@ -20,11 +20,14 @@ class PoliciesController < ApplicationController
   end
 
   def drafts
+    # The same answer as for a draft policy itself: as far as anyone else can tell there's nothing here
+    raise ActiveRecord::RecordNotFound unless policy(Policy).drafts?
+
     @policies = Policy.with_list_stats(Policy.provisional.order(:name))
   end
 
   def show
-    @policy = Policy.find(params[:id])
+    @policy = policy_scope(Policy).find(params[:id])
     @sort = params[:sort]
     @categories = PolicyPersonDistance.all_categories(reverse: (@sort == "against"))
     @cardtype = params[:type]
@@ -46,7 +49,7 @@ class PoliciesController < ApplicationController
   end
 
   def edit
-    @policy = Policy.find(params[:id])
+    @policy = policy_scope(Policy).find(params[:id])
     authorize @policy
   end
 
@@ -63,7 +66,7 @@ class PoliciesController < ApplicationController
   end
 
   def update
-    @policy = Policy.find(params[:id])
+    @policy = policy_scope(Policy).find(params[:id])
     authorize @policy
 
     if @policy.update policy_params
@@ -75,12 +78,12 @@ class PoliciesController < ApplicationController
   end
 
   def history
-    @policy = Policy.find(params[:id])
+    @policy = policy_scope(Policy).find(params[:id])
     @history = PaperTrail::Version.where(policy_id: @policy.id).order(created_at: :desc)
   end
 
   def watch
-    @policy = Policy.find(params[:id])
+    @policy = policy_scope(Policy).find(params[:id])
     current_user.toggle_policy_watch(@policy)
     flash[:notice] = "Unsubscribed" unless current_user.watching?(@policy)
     redirect_back(fallback_location: @policy)
