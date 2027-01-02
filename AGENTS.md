@@ -85,8 +85,9 @@ bundle exec bundle-audit                   # gem security advisories
 ```
 
 CI (`.github/workflows/rubyonrails.yml`) runs on every pull request and on pushes to `main`, with three jobs: `test`
-(MySQL 8.4 and memcached services, `apt install tidy`, `bin/rails db:schema:load`, then `bin/rake`), `test-arm` (the
-same on Ubuntu ARM, not yet blocking) and `lint` (`bin/rubocop --parallel`). Brakeman is commented out pending a Rails
+(MySQL 8.4 and memcached services, `apt install tidy`, a database built from the migrations and compared with
+`db/schema.rb`, then `bin/rake`), `test-arm` (the same on Ubuntu ARM, but with `bin/rails db:schema:load`, not yet
+blocking) and `lint` (`bin/rubocop --parallel`). Brakeman is commented out pending a Rails
 upgrade, so `bin/brakeman` exists but isn't a gate.
 
 Qlty (`.qlty/qlty.toml`) runs RuboCop plus checks for the other file types. `qlty check` covers the files your branch
