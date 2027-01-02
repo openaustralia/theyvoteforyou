@@ -1,7 +1,7 @@
 - set_meta_tags description: "Search for people, policies, and divisions on #{Rails.configuration.project_name}."
 
 - if @postcode && !@postcode_error
-  - content_for :title, "Representatives for postcode #{@postcode}"
+  - content_for :title, "Who represents postcode #{@postcode}"
 - elsif params[:query].blank?
   - content_for :title, "Search"
 - else
@@ -12,7 +12,7 @@
     .page-header.container
       - if @postcode && !@postcode_error
         %h1.long-title
-          Choose from #{@mps.size.to_words} MPs that represent postcode #{@postcode}:
+          Who represents postcode #{@postcode}
       - else
         %form.form-inline.search{action: search_path, name: "pw"}
           %h1.label-heading
@@ -23,17 +23,27 @@
               %input.btn.btn-primary{name: "button", type: "submit", value: "Search"}/
 
 - if @postcode && !@postcode_error
-  = render "members/people", people: @mps.map(&:person), house: nil
+  %section.page-section#representatives
+    %h2 In the House of Representatives
+    - if @mps.many?
+      %p Postcode #{@postcode} covers more than one electorate, so choose yours.
+    - if @mps.empty?
+      %p We don't have a current representative for this postcode.
+    - else
+      = render "members/people", people: @mps.map(&:person), house: "representatives"
+  = render partial: "state_senators", collection: @states, as: :state
 - elsif @postcode_error
   = render "home/no_search_results", postcode: @postcode
 - elsif !params[:query].blank?
-  - if @mps.empty? && @divisions.empty? && @policies.empty?
+  - if @states.empty? && @people.empty? && @divisions.empty? && @policies.empty?
     = render "home/no_search_results", postcode: nil
 
-  - if !@mps.empty?
+  = render partial: "state_senators", collection: @states, as: :state
+
+  - if !@people.empty?
     %section.page-section#people
-      %h2= pluralize(@mps.count, "person")
-      = render "members/people", people: @mps.map(&:person), house: nil
+      %h2= pluralize(@people.count, "person")
+      = render "members/people", people: @people, house: nil
 
   - if !@policies.empty?
     %section.page-section#policies

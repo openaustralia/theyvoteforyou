@@ -1,0 +1,3 @@
+%section.page-section{id: "senators-#{state.constituency.downcase}"}
+  %h2 Senators for #{state.name_in_sentence}
+  = render "members/people", people: state.current_senators.map(&:person), house: "senate"
