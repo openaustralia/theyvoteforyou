@@ -42,7 +42,7 @@ class HomeController < ApplicationController
       # TODO: For the time being just limit search results to 10 at most for each of people, divisions and policies.
       # Ideally in future for each section if there's more results we would have a "more" link which would
       # link to a paginated results for everything in that section
-      @people = search_people(params[:query]) - @states.flat_map(&:current_senators).map(&:person)
+      @people = search_people(params[:query], except: @states.flat_map(&:current_senators).map(&:person))
       @divisions = Division.search params[:query], limit: 10, includes: %i[wiki_motions whips division_info]
       @policies = Policy.search params[:query], limit: 10, where: (policy(Policy).drafts? ? {} : { private: "published" })
     end
@@ -72,9 +72,9 @@ class HomeController < ApplicationController
 
   # People are indexed once for each time they were elected or changed party, so one person can match several times.
   # Asking for more than are shown leaves enough once the repeats are dropped.
-  def search_people(query)
-    Member.search(query, boost_where: { left_reason: "still_in_office" }, limit: 50,
-                         includes: { person: { members: :member_info } })
-          .map(&:person).uniq.first(10)
+  def search_people(query, except:)
+    members = Member.search(query, boost_where: { left_reason: "still_in_office" }, limit: 50,
+                                   includes: { person: { members: :member_info } })
+    (members.map(&:person).uniq - except).first(10)
   end
 end

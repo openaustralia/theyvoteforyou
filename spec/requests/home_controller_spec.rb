@@ -118,13 +118,14 @@ describe HomeController, type: :request do
 
       it "shows someone once, however many times they were elected or changed party" do
         person = create(:person)
-        earlier = create(:member, person: person, party: "Example Party", left_house: "2010-01-01")
-        current = create(:member, person: person, party: "Another Party", entered_house: "2010-01-01")
+        name = { first_name: "Example", last_name: "Person" }
+        earlier = create(:member, **name, person: person, party: "Example Party", left_house: "2010-01-01")
+        current = create(:member, **name, person: person, party: "Another Party", entered_house: "2010-01-01")
         stub_search(members: [current, earlier])
 
-        get "/search", params: { query: "Christine Milne" }
+        get "/search", params: { query: "Example Person" }
 
-        expect(names_in("#people")).to eq ["Christine Milne"]
+        expect(names_in("#people")).to eq ["Example Person"]
         expect(response.body).to include("1 person")
       end
 
@@ -139,6 +140,16 @@ describe HomeController, type: :request do
           expect(names_in("#senators-nsw")).to eq ["Example Senator"]
           expect(names_in("#people")).to eq ["Former Senator"]
         end
+      end
+
+      it "still lists other people when a state's current senators would fill the results" do
+        senators = create_list(:member, 10, first_name: "Example", last_name: "Senator", house: "senate", constituency: "NSW")
+        former = create(:member, first_name: "Former", last_name: "Senator", house: "senate", constituency: "NSW", left_house: "2011-06-30")
+        stub_search(members: [*senators, former])
+
+        get "/search", params: { query: "NSW" }
+
+        expect(names_in("#people")).to eq ["Former Senator"]
       end
     end
   end
