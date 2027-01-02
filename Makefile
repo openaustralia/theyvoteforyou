@@ -49,8 +49,10 @@ deploy-staging: aws-check sentry-check ## Deploy to staging with Capistrano
 # The stack is defined in .devcontainer/compose.yaml (see "Development environment" in AGENTS.md).
 # --wait returns once every service passes its healthcheck, so the next command can use them straight away.
 COMPOSE := docker compose
-# Runs a command in the app container, starting it first if it has stopped, so bin/setup has always run
-in_app = $(COMPOSE) up --wait -d app && $(COMPOSE) exec app $(1)
+# Runs a command in the app container, or in a fresh one if it has stopped, after setting that up with bin/setup or the
+# command given second. A fresh one doesn't start the web server, so it works while Rails on the host has the port.
+in_app = if [ -n "$$($(COMPOSE) ps -q --status running app)" ]; then $(COMPOSE) exec app $(1); \
+  else $(COMPOSE) run --rm app bash -c '{ $(or $(2),bin/setup --skip-server); } && exec "$$@"' -- $(1); fi
 
 up: ## Start everything, including the app at http://localhost:3000, once it's ready
 	$(COMPOSE) up --build --wait -d
@@ -90,7 +92,7 @@ shell: ## Open a shell in the app container, or in a fresh one if it has stopped
 test: ## Run the specs as CI does, after resetting the test database (ARGS=spec/models/x_spec.rb:42 to narrow)
 	@$(call in_app,bash -c 'bin/rails db:test:prepare && RAILS_ENV=test bin/rspec $(ARGS)')
 lint: ## Run RuboCop as CI does (ARGS=<paths> to narrow)
-	@$(call in_app,bin/rubocop --parallel $(ARGS))
+	@$(call in_app,bin/rubocop --parallel $(ARGS),bundle check || bundle install)
 console: ## Open a Rails console in the app container
 	@$(call in_app,bin/rails console)
 dbconsole: ## Open a MySQL prompt on the development database, in the app container
