@@ -50,6 +50,16 @@ describe PoliciesController, type: :request do
       expect(response.body).to include("Unknown user")
     end
 
+    it "names each person with their party and house, as portraits alone don't tell people apart" do
+      senator = create(:member, first_name: "Robin", last_name: "Example", house: "senate", party: "DPRES")
+      create(:policy_person_distance, policy_id: 1, person: senator.person)
+
+      get "/policies/1"
+
+      labels = response.parsed_body.css(".policy-voter-list .member-link").map { |link| link.css("span").map(&:text) }
+      expect(labels).to include(["Robin Example", "Deputy President", "Senator"])
+    end
+
     # The share card for one position, which application:cards:policies_category screenshots
     context "with the share card for one position" do
       it "asks who voted that way" do

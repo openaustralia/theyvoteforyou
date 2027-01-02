@@ -88,13 +88,44 @@
   padding: 0 !important;
   display: inline-block;
 
-  @media (max-width: 20em) {
-    width: 30%;
-  }
-
   &:focus {
     outline: 0;
     opacity: .8;
+  }
+}
+
+.policy-voter-list {
+  display: flex;
+  flex-wrap: wrap;
+
+  // Wide enough for "Representative" and for the longest single words in party names
+  > .policy-comparison-member {
+    width: 100px;
+    margin-right: 10px;
+    margin-bottom: 15px;
+  }
+
+  .member-link {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .member-name,
+  .member-party,
+  .member-house {
+    display: block;
+    overflow-wrap: break-word;
+  }
+
+  .member-name {
+    margin-top: 5px;
+    font-weight: bold;
+  }
+
+  .member-party,
+  .member-house {
+    color: theme("text-muted");
   }
 }
 
