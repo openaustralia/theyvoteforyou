@@ -37,7 +37,7 @@ sentry-check: ## Install the Sentry CLI if it's missing, and check for a login
 	  else curl https://cli.sentry.dev/install -fsS | bash; fi; } || true
 	@if sentry auth status >/dev/null 2>&1 || sentry-cli info >/dev/null 2>&1; then echo "OK: logged in to Sentry"; \
 	else echo "WARNING: not logged in to Sentry, so a deploy won't be recorded there as a release." >&2; \
-	  echo "Run 'sentry auth login', in a new terminal if the CLI was only just installed." >&2; fi
+	  echo "To log in, see \"Sentry release tracking\" in docs/production.md (in a new terminal if the CLI is new)." >&2; fi
 
 deploy-production: aws-check sentry-check ## Deploy to production with Capistrano
 	bundle exec cap production deploy
